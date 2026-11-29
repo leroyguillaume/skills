@@ -7,7 +7,8 @@
   "prHourlyLimit": 0,
   "prConcurrentLimit": 0,
   "minimumReleaseAge": "3 days",
-  "lockFileMaintenance": { "enabled": true },
+  "addLabels": ["renovate"],
+  "lockFileMaintenance": { "enabled": true, "schedule": ["on monday"] },
   "pre-commit": { "enabled": true },
   "packageRules": [
     {

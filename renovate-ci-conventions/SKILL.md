@@ -39,7 +39,9 @@ is specific to Renovate:
   global option — set in `renovate.json`, it is ignored.
 
 Schedule it (`cron`) rather than running it on push: dependency updates are
-not a property of a commit.
+not a property of a commit. **Daily**, because the config sets no `schedule`
+window (`dependency-update-conventions`) — GitHub delays a scheduled run by
+hours, past any window — so the cron alone decides when updates arrive.
 
 On GitLab the same run is a scheduled pipeline job with the token in a masked
 CI/CD variable (`gitlab-ci-conventions`).
