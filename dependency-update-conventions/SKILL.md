@@ -19,7 +19,8 @@ GitLab, custom managers for the version strings no ecosystem knows about
 (a chart version in a catalog, a tool in a `Dockerfile` `ARG`), the `mise`
 manager for `mise.toml` and `mise.lock`, and grouping and scheduling rules
 that apply across all of them. A second bot only adds a second config to keep
-in step and a second place for a bump to come from.
+in step and a second place for a bump to come from. It runs self-hosted, from
+the repository's own CI (`renovate-ci-conventions`).
 
 **Dependabot version updates are not used.** A repository that still has a
 `.github/dependabot.yaml` moves over in one PR:
@@ -131,6 +132,26 @@ each; both carry the same `depName` (`rust`, `python`, `node`), so group on
 }
 ```
 
+**Grouping is not enough: point `mise` at the image's tags.** `mise` reads a
+toolchain's versions from its own release feed (static.rust-lang.org,
+nodejs.org, python.org), `dockerfile` from the registry, and the official
+image ships days after the toolchain. A group only carries updates that
+exist, so its branch leaves with `mise.toml` alone and the `FROM` stays
+behind. A rule scoped to `mise` makes it read the image's tags instead, so it
+only moves to a version whose image is out — then mind the
+[missing timestamps](#renovate-configuration):
+
+```json
+{
+  "description": "mise bumps rust only to a version the official rust image ships",
+  "matchManagers": ["mise"],
+  "matchDepNames": ["rust"],
+  "overrideDatasource": "docker",
+  "overridePackageName": "rust",
+  "versioning": "docker"
+}
+```
+
 Families that are known to move together — examples, not a whitelist; the
 failing PRs above are the real signal:
 
@@ -140,7 +161,7 @@ failing PRs above are the real signal:
 | npm | `@astrojs/*` with `astro`; `react` with `react-dom`; `@typescript-eslint/*` |
 | pip | `boto3` with `botocore` |
 | Helm / Argo CD | a chart and its separately-sourced CRDs |
-| mise + dockerfile | a toolchain in `mise.toml` and its `FROM` image |
+| mise + dockerfile | a toolchain in `mise.toml` and its `FROM` image, with `mise` on the image's tags |
 
 ## Clearing the PR queue
 
@@ -251,6 +272,18 @@ Baseline:
           - --no-global
   ```
 
+- **`minimumReleaseAge` waits forever on a release with no timestamp.**
+  Docker Hub's anonymous API refuses to page past 1000 tags, which official
+  images such as `rust` or `node` exceed, and quay.io gives no dates either:
+  Renovate falls back to the registry's tag list, and the default
+  `minimumReleaseAgeBehaviour: "timestamp-required"` leaves the update
+  pending (`Marking 1 release(s) as pending, as they do not have a
+  releaseTimestamp`). Unpending it from the dashboard opens the PR but splits
+  its group. Two fixes, and the choice is the user's, so lay both out:
+  `minimumReleaseAge: null` on a rule matching those images, its
+  `description` saying the image's own publication is the delay; or Docker
+  Hub credentials in `hostRules`, a new secret for the Renovate job
+  (`renovate-ci-conventions`).
 - **Lock file maintenance is on.** Renovate rewrites a lockfile only when a
   direct dependency moves, so without it a transitive dependency in
   `Cargo.lock`, `uv.lock` or `mise.lock` stays on the version it was first
@@ -360,37 +393,6 @@ debug log of the next run). A regex that matches nothing fails silently — it
 just never opens a PR, which looks exactly like being up to date. That is also
 what the dashboard is for.
 
-## Running Renovate
-
-**Self-hosted, from the repository's own CI**, not the hosted Mend app: the
-config, the schedule and the logs stay in the repository. It is also the
-only option that lets you dry-run on demand.
-
-A workflow that follows `github-actions-conventions` — SHA-pinned action,
-`concurrency`, least-privilege `permissions`, lowercase step names — plus two
-things specific to Renovate:
-
-- **A dedicated `RENOVATE_TOKEN`, not `GITHUB_TOKEN`.** A PR opened with
-  `GITHUB_TOKEN` does not trigger other workflows, so every Renovate PR would
-  arrive with no CI on it — which is exactly the check the whole review flow
-  rests on. The job's own `permissions` stay `contents: read`: the token does
-  the writing, not the workflow. A fine-grained token also needs **Dependabot
-  alerts: read**, or `vulnerabilityAlerts` has nothing to act on.
-- **A `workflow_dispatch` `dryRun` input** wired to `RENOVATE_DRY_RUN`, and a
-  `logLevel` choice input. This is what makes "dry-run a custom manager before
-  merging it" a thing somebody can actually do, rather than advice.
-- **`RENOVATE_ALLOWED_UNSAFE_EXECUTIONS: mise`** in the job's `env` when the
-  repo has a `mise.lock`. Updating the lock runs `mise lock`, which Renovate
-  refuses by default and then blocks every mise operation: neither
-  `mise.toml` nor `mise.lock` moves, and only the log says why. It is a
-  global option — set in `renovate.json`, it is ignored.
-
-Schedule it (`cron`) rather than running it on push: dependency updates are
-not a property of a commit.
-
-On GitLab the same run is a scheduled pipeline job with the token in a masked
-CI/CD variable (`gitlab-ci-conventions`).
-
 **Never:**
 
 - Never enable automerge, in any form — including a workflow that merges bot
@@ -404,13 +406,15 @@ CI/CD variable (`gitlab-ci-conventions`).
   matches, and never merge one without a dry run.
 - Never leave the `pre-commit` manager off in a repo with a
   `.pre-commit-config.yaml`.
-- Never run Renovate on a repo with a `mise.lock` without `mise` in
-  `allowedUnsafeExecutions`.
 - Never take `platformAutomerge: false` for "automerge is off".
 - Never put `commitMessage*` at the top level and assume it applies — manager
   defaults win.
 - Never document a rule with a comment when it takes a `description`.
 - In a repo with `.github/release.yaml`, never let a bot PR go in without
   the changelog-category label its release notes sort on.
+- Never group a toolchain across `mise` and `dockerfile` without pointing
+  `mise` at the image's tags.
+- Never tick a pending update on the dashboard to get past
+  `minimumReleaseAge` on a grouped dependency — fix the rule.
 - Never patch lockstep bot PRs one by one — bump the family together and add
   the group in the same PR.

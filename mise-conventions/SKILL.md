@@ -102,7 +102,8 @@ UV_PYTHON = { value = "{% if tools.python %}{{ tools.python.path }}{% endif %}",
   from its `FROM` tag (`rust:<version>`, `python:<version>`), which mise does
   not read: keep that tag on the version `mise.toml` pins, and bump both in
   the same PR — a Renovate group spanning both managers does it
-  (`dependency-update-conventions`).
+  (`dependency-update-conventions`). A group alone lets `mise.toml` run ahead
+  of an image not yet published; the same skill says how to hold it back.
 
 ### `mise.lock`
 
@@ -206,7 +207,7 @@ waits on the other downloads nor fails when one of them does. Name them as
 
 Renovate's `mise` manager bumps `mise.toml` and `mise.lock` together,
 toolchains included, once a self-hosted run allows it to execute `mise`
-(`allowedUnsafeExecutions`, see `dependency-update-conventions`); without
+(`allowedUnsafeExecutions`, see `renovate-ci-conventions`); without
 that, it bumps neither. It is on by default; a config with an
 `enabledManagers` list has to name it.
 
