@@ -131,9 +131,16 @@ as jsonnet, which turns a values file into an execution channel for nothing.
   controllers select the namespace by. **Two Applications sharing a namespace
   must write the same metadata**, or they take turns rewriting each other's
   labels on every sync, forever.
-- `ServerSideApply=true` when the chart's CRDs are past the 262144-byte
-  annotation limit a client-side apply has to live with — most CRD-heavy
-  charts are. Not a blanket default: set it where it is needed and say why.
+- **`ServerSideApply=true` and `ServerSideDiff=true` by default**, set once
+  for every Application (the ApplicationSet template, or the value that feeds
+  it) rather than repeated per app. Server-side apply is Kubernetes' apply
+  mechanism since 1.22; it escapes the 262144-byte `last-applied-configuration`
+  annotation a client-side apply has to fit CRDs into, and with server-side
+  diff the diff and the apply go through the same API-server computation, so
+  admission defaults stop showing up as drift. Opt an app out only where it
+  breaks — a resource synced with `Replace=true`, which wins over it, or a
+  field that must disappear when the manifest drops it while another field
+  manager co-owns it — and say why next to the opt-out.
 - `RespectIgnoreDifferences=true` alongside any `ignoreDifferences`. Without
   it the ignore silences the *report* only: every sync still pushes the field,
   the other controller rewrites it, and the two managers fight forever.
