@@ -64,7 +64,7 @@ section. Two consequences that drive every choice below:
   A label that exists on the repo but is absent from `release.yaml` (`bug`,
   `enhancement`, a leftover from an old config) sorts nothing: the PR falls to
   "Other". The only labels allowed outside `release.yaml` are the area labels
-  below.
+  below, and the `renovate` label on bot PRs.
 - **Apply exactly one changelog-category label**, taken from
   `.github/release.yaml` — that file is the source of truth, and it differs
   from repo to repo: a repo without a `Documentation` category wants `chore`

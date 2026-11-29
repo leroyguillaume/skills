@@ -17,8 +17,8 @@ description: >-
 config, one review flow: the same `renovate.json` shape on GitHub and on
 GitLab, custom managers for the version strings no ecosystem knows about
 (a chart version in a catalog, a tool in a `Dockerfile` `ARG`), the `mise`
-manager for `mise.toml` and `mise.lock`, and grouping and scheduling rules
-that apply across all of them. A second bot only adds a second config to keep
+manager for `mise.toml` and `mise.lock`, and grouping rules that apply
+across all of them. A second bot only adds a second config to keep
 in step and a second place for a bump to come from. It runs self-hosted, from
 the repository's own CI (`renovate-ci-conventions`).
 
@@ -59,14 +59,12 @@ all ship a version whose test suite is green.
 **`platformAutomerge: false` does not disable automerge**, and reads as though
 it does. It only chooses *who* merges: with `automerge: true` still set,
 Renovate merges the PR itself instead of handing GitHub's auto-merge the job.
-A config carrying `"platformAutomerge": false` next to `"automerge": true` is
-an automerging config.
 
 The cost is real and is paid deliberately: someone reads the bump, then
 presses merge — the user, or a session clearing the queue
 ([below](#clearing-the-pr-queue)). A session merging on green CI alone is
 automerge under another name. Bring the number of presses down with
-**grouping and scheduling**, never with automerge:
+**grouping**, never with automerge:
 
 - group patch and minor updates per ecosystem into one PR; keep every major
   on its own, because that one needs the release notes read;
@@ -79,6 +77,13 @@ automerge under another name. Bring the number of presses down with
 open; set `prHourlyLimit` and `prConcurrentLimit` to `0`. A session clears
 the queue, a dozen PRs as easily as two, so a cap only holds updates back —
 security fixes included.
+
+**No `schedule` window**: the CI cron decides when Renovate runs, daily
+(`renovate-ci-conventions`). GitHub delays scheduled runs by hours, so a
+window like `before 4am on monday` misses the run and its updates sit
+`Awaiting Schedule`; with no cap and a session clearing the queue, batching
+buys nothing. Never delay security updates: `vulnerabilityAlerts` is the only
+thing opening security PRs.
 
 ## Group what must move together
 
@@ -156,8 +161,8 @@ only moves to a version whose image is out — then mind the
 }
 ```
 
-Families that are known to move together — examples, not a whitelist; the
-failing PRs above are the real signal:
+Known lockstep families — examples, not a whitelist; the failing PRs are the
+real signal:
 
 | Ecosystem | Family |
 | --- | --- |
@@ -190,8 +195,8 @@ session clearing the queue launches one per such PR — a visible session of
 its own inside herdr (`herdr-delegation`), a sub-agent otherwise — and does
 not dig into it itself, not even a quick read of the failing job's log. The
 investigation would fill the context that holds the queue, the fix needs its
-own branch, PR and CI round-trips that the user follows in that session, and
-several failing PRs move forward in parallel instead of one after the other.
+own branch, PR and CI round-trips, and several failing PRs move forward in
+parallel.
 
 **One session per cause, not per PR.** Several PRs red for one lockstep
 family are a single topic ([previous section](#group-what-must-move-together)):
@@ -205,7 +210,7 @@ lookup, awaiting approval, deprecated datasource, explicitly ignored.
 
 Without it, **silence is ambiguous**: no PR for three months reads as "nothing
 to update" and means "the manager stopped matching after a refactor" just as
-often. The dashboard is what turns that into a visible list.
+often.
 
 ```json
 {
@@ -221,9 +226,8 @@ deprecated form, which Renovate migrates on the fly and flags with
   it.** Renovate writes the dashboard only on a pass that does not end in an
   automerge, and gives up after one retry — so a run that merges anything
   leaves the dashboard stale, and a repo that merges most days leaves it stale
-  for months. The known workaround is a second Renovate pass forced with
-  `RENOVATE_FORCE: '{"automerge":false}'` purely to reach the dashboard write.
-  Not automerging removes both the staleness and the workaround.
+  for months, or needs a second pass forced with
+  `RENOVATE_FORCE: '{"automerge":false}'` just to write it.
 - `dependencyDashboardApproval: true` for majors is a good pairing with
   no-automerge on a busy repo: the major waits on the dashboard until someone
   ticks it, instead of sitting open as a stale PR.
@@ -237,10 +241,8 @@ the PR body — where a JSON5 comment is visible only to whoever opens the file.
 A rule whose match is not self-evident, a pin with a reason, an `ignoreDeps`
 entry: `description`, every time.
 
-That settles the file format: plain **`renovate.json`** is enough, because the
-documentation lives in the config rather than around it. Reach for
-`renovate.json5` only for commentary that genuinely should not appear in a PR
-body.
+So plain **`renovate.json`** is enough; `renovate.json5` only for commentary
+that should not appear in a PR body.
 
 Baseline:
 
@@ -253,7 +255,8 @@ Baseline:
   "prHourlyLimit": 0,
   "prConcurrentLimit": 0,
   "minimumReleaseAge": "3 days",
-  "lockFileMaintenance": { "enabled": true }
+  "addLabels": ["renovate"],
+  "lockFileMaintenance": { "enabled": true, "schedule": ["on monday"] }
 }
 ```
 
@@ -292,17 +295,21 @@ Baseline:
 - **Lock file maintenance is on.** Renovate rewrites a lockfile only when a
   direct dependency moves, so without it a transitive dependency in
   `Cargo.lock`, `uv.lock` or `mise.lock` stays on the version it was first
-  locked at, CVE fixes included. It opens one weekly PR, reviewed like any
-  other.
+  locked at, CVE fixes included. It opens one PR a week, `on monday`: its
+  default `before 4am on monday` misses a delayed run.
 
-- **The baseline sets no label.** When the repo has `.github/release.yaml`,
-  add `"labels": ["<changelog-category label>"]` so bot PRs land in the
-  right release-notes section — see `github-pr-conventions`, and read the
+- **Every bot PR carries `renovate`.** With a personal token its PRs have a
+  human author, so the label is what lists the queue
+  (`gh pr list --label renovate`). `addLabels` merges, where a `labels` in
+  `packageRules` or `vulnerabilityAlerts` replaces `labels` wholesale. When
+  the repo has `.github/release.yaml`, also set
+  `"labels": ["<changelog-category label>"]` so bot PRs land in the right
+  release-notes section — see `github-pr-conventions`, and read the
   repo's actual labels rather than inventing one. With a `security`
   category, `"vulnerabilityAlerts": {"labels": ["security"]}` files the CVE
   fixes there, as the release notes must. Without that file, set no
-  category label. **Renovate applies no label** unless `labels` is set;
-  relabelling a bot PR by hand is lost on the next one, so fix the config.
+  category label. Relabelling a bot PR by hand is lost on the next one, so
+  fix the config.
 - **Match the repository's commit style**, read from `git log --oneline`
   rather than assumed. Renovate's default is `chore(deps): …`; a repo writing
   lowercase `<area>: <imperative>` subjects sets `semanticCommits: "disabled"`
@@ -325,9 +332,6 @@ Baseline:
 - **`rangeStrategy`**: `pin` for an application (the deployed version belongs
   in git), `bump` or the ecosystem default for a published library (pinning a
   library's ranges pushes the conflict onto its consumers).
-- Schedule off-hours if the repo is noisy, but **never schedule security
-  updates away** — leave `vulnerabilityAlerts` unrestricted: with Dependabot
-  security updates off, it is the only thing opening security PRs.
 
 ### Scope the built-in managers before writing a custom one
 
@@ -375,9 +379,9 @@ and say so in the `description`.
 
 ### Custom managers
 
-The reason Renovate is there at all, usually. Each one needs a `description`
-saying which file it matches and quoting a line it matches — a regex over
-someone else's format is unreadable six months later:
+Each one needs a `description` saying which file it matches and quoting a
+line it matches — a regex over someone else's format is unreadable six months
+later:
 
 ```json
 {
@@ -395,13 +399,11 @@ someone else's format is unreadable six months later:
 
 **Dry-run a custom manager before merging it** (`renovate --dry-run`, or the
 debug log of the next run). A regex that matches nothing fails silently — it
-just never opens a PR, which looks exactly like being up to date. That is also
-what the dashboard is for.
+just never opens a PR, which looks exactly like being up to date.
 
 **Never:**
 
-- Never enable automerge, in any form — including a workflow that merges bot
-  PRs for you.
+- Never enable automerge, in any form.
 - Never add a `.github/dependabot.yaml`, and never leave Dependabot security
   updates on beside Renovate.
 - Never turn the dependency dashboard off.
