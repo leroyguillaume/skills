@@ -73,8 +73,12 @@ automerge under another name. Bring the number of presses down with
 - **group what must move together** — a different reason, which prevents
   breakage rather than noise; see the next section;
 - `minimumReleaseAge` so a release has to survive a few days in the wild
-  before it is proposed;
-- `prConcurrentLimit` so the queue stays a queue and not a wall.
+  before it is proposed.
+
+**No rate limits**: `config:recommended` caps PRs at two an hour and ten
+open; set `prHourlyLimit` and `prConcurrentLimit` to `0`. A session clears
+the queue, a dozen PRs as easily as two, so a cap only holds updates back —
+security fixes included.
 
 ## Group what must move together
 
@@ -196,7 +200,7 @@ one session, one grouped PR.
 ## Dependency dashboard on
 
 **The dashboard is on, always.** It is the only place that shows what
-Renovate decided *not* to open a PR for — rate-limited, blocked by a failed
+Renovate decided *not* to open a PR for — blocked by a failed
 lookup, awaiting approval, deprecated datasource, explicitly ignored.
 
 Without it, **silence is ambiguous**: no PR for three months reads as "nothing
@@ -246,7 +250,8 @@ Baseline:
   "extends": ["config:recommended"],
   "timezone": "Europe/Paris",
   "dependencyDashboard": { "enabled": true },
-  "prConcurrentLimit": 5,
+  "prHourlyLimit": 0,
+  "prConcurrentLimit": 0,
   "minimumReleaseAge": "3 days",
   "lockFileMaintenance": { "enabled": true }
 }
