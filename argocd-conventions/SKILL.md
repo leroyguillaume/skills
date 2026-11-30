@@ -30,6 +30,11 @@ you write, in the local idiom; do not sweep the repo to retrofit them. An
 existing choice that breaks a rule or is a genuine correctness problem is
 still said once, plainly, and proposed as its own change — then let go.
 
+A repository following the THEREALM GitOps layout has its file placement,
+its ApplicationSet chart and its tooling covered by
+`therealm-layout-conventions`; the rules here still apply to what that chart
+does not generate.
+
 ## Charts: OCI first
 
 **Reference charts as OCI artefacts.** An OCI registry is one artefact store
