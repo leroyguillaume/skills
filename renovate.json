@@ -3,7 +3,7 @@
   "extends": ["config:recommended"],
   "timezone": "Europe/Paris",
   "semanticCommits": "disabled",
-  "dependencyDashboard": { "enabled": true, "title": "Dependency dashboard" },
+  "dependencyDashboard": { "enabled": false },
   "prHourlyLimit": 0,
   "prConcurrentLimit": 0,
   "minimumReleaseAge": "3 days",
