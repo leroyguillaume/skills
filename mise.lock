@@ -49,50 +49,50 @@ url = "https://github.com/agent-ecosystem/skill-validator/releases/download/v1.8
 url_api = "https://api.github.com/repos/agent-ecosystem/skill-validator/releases/assets/653968030"
 
 [[tools."github:groupbees/pollen"]]
-version = "0.7.0"
+version = "0.8.0"
 backend = "github:groupbees/pollen"
-specifiers = ["0.7.0"]
+specifiers = ["v0.8.0"]
 
 [tools."github:groupbees/pollen"."platforms.linux-arm64"]
-checksum = "sha256:e6765ca987653dbbe4568368cc634d9dcb81b744bc0c0aacdaf8e73c925334bc"
-url = "https://github.com/groupbees/pollen/releases/download/v0.7.0/pollen-aarch64-unknown-linux-musl-v0.7.0.tar.gz"
-url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/751103223"
+checksum = "sha256:c1ba8549186e95d329657c5328610eda6041ae2978a19bd9d1921bc37e567333"
+url = "https://github.com/groupbees/pollen/releases/download/v0.8.0/pollen-aarch64-unknown-linux-musl-v0.8.0.tar.gz"
+url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/804432623"
 provenance = "github-attestations"
 
 [tools."github:groupbees/pollen"."platforms.linux-arm64-musl"]
-checksum = "sha256:e6765ca987653dbbe4568368cc634d9dcb81b744bc0c0aacdaf8e73c925334bc"
-url = "https://github.com/groupbees/pollen/releases/download/v0.7.0/pollen-aarch64-unknown-linux-musl-v0.7.0.tar.gz"
-url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/751103223"
+checksum = "sha256:c1ba8549186e95d329657c5328610eda6041ae2978a19bd9d1921bc37e567333"
+url = "https://github.com/groupbees/pollen/releases/download/v0.8.0/pollen-aarch64-unknown-linux-musl-v0.8.0.tar.gz"
+url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/804432623"
 provenance = "github-attestations"
 
 [tools."github:groupbees/pollen"."platforms.linux-x64"]
-checksum = "sha256:546a05d6a92b26f600ce204dc98b42171c4bb477d7ef89d2dec346d9cd6d2866"
-url = "https://github.com/groupbees/pollen/releases/download/v0.7.0/pollen-x86_64-unknown-linux-musl-v0.7.0.tar.gz"
-url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/751103249"
+checksum = "sha256:872e1126231db2f70d0393d89445b72eba1c960eb394d724e2e9afd05489d2a8"
+url = "https://github.com/groupbees/pollen/releases/download/v0.8.0/pollen-x86_64-unknown-linux-musl-v0.8.0.tar.gz"
+url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/804432640"
 provenance = "github-attestations"
 
 [tools."github:groupbees/pollen"."platforms.linux-x64-musl"]
-checksum = "sha256:546a05d6a92b26f600ce204dc98b42171c4bb477d7ef89d2dec346d9cd6d2866"
-url = "https://github.com/groupbees/pollen/releases/download/v0.7.0/pollen-x86_64-unknown-linux-musl-v0.7.0.tar.gz"
-url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/751103249"
+checksum = "sha256:872e1126231db2f70d0393d89445b72eba1c960eb394d724e2e9afd05489d2a8"
+url = "https://github.com/groupbees/pollen/releases/download/v0.8.0/pollen-x86_64-unknown-linux-musl-v0.8.0.tar.gz"
+url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/804432640"
 provenance = "github-attestations"
 
 [tools."github:groupbees/pollen"."platforms.macos-arm64"]
-checksum = "sha256:820a26c46c4fd7d9a533fe28ec0a31e9ccdcf4ed3c088b8a4e4db84c1351de18"
-url = "https://github.com/groupbees/pollen/releases/download/v0.7.0/pollen-aarch64-apple-darwin-v0.7.0.tar.gz"
-url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/751103210"
+checksum = "sha256:1c008d6602fb8ce30ce1af519f88a25ea2e802d83607b5f0183e6531f60b79a4"
+url = "https://github.com/groupbees/pollen/releases/download/v0.8.0/pollen-aarch64-apple-darwin-v0.8.0.tar.gz"
+url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/804432618"
 provenance = "github-attestations"
 
 [tools."github:groupbees/pollen"."platforms.macos-x64"]
-checksum = "sha256:998392c6dd156196e4d6bfa23b8af8faf60104ff2464a43b660dae517012dfdc"
-url = "https://github.com/groupbees/pollen/releases/download/v0.7.0/pollen-x86_64-apple-darwin-v0.7.0.tar.gz"
-url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/751103246"
+checksum = "sha256:a8c61082ae6ad92426ef324b45c3d21b3b2091ae5ff6207e4836d727edef87bd"
+url = "https://github.com/groupbees/pollen/releases/download/v0.8.0/pollen-x86_64-apple-darwin-v0.8.0.tar.gz"
+url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/804432619"
 provenance = "github-attestations"
 
 [tools."github:groupbees/pollen"."platforms.windows-x64"]
-checksum = "sha256:43fea4ee7bdbaeb7f9e99724eecf4bc049f155f19c6209d920fea4407516ed58"
-url = "https://github.com/groupbees/pollen/releases/download/v0.7.0/pollen-x86_64-pc-windows-msvc-v0.7.0.zip"
-url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/751103247"
+checksum = "sha256:b0547305f8b43108c5518906732657598e01708cd0b8ffb28d454e52297ef437"
+url = "https://github.com/groupbees/pollen/releases/download/v0.8.0/pollen-x86_64-pc-windows-msvc-v0.8.0.zip"
+url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/804432639"
 provenance = "github-attestations"
 
 [[tools.pre-commit]]
