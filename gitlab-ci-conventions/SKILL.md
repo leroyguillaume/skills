@@ -232,9 +232,21 @@ release:
 ```
 
 - `scripts/release-notes.sh` gets the notes from the **changelog API** (`GET
-  /projects/:id/repository/changelog?version=<v>&from=<previous stable
-  tag>`), called with a protected project access token with `read_api`.
-  `CI_JOB_TOKEN` only reaches a short allowlist of endpoints.
+  /projects/:id/repository/changelog?version=<v>&to=$CI_COMMIT_SHA`), called
+  with a protected project access token with `read_api`. `CI_JOB_TOKEN` only
+  reaches a short allowlist of endpoints.
+- **Always pass `to`**: it defaults to the head of the default branch, so the
+  notes of a tag would include commits merged after it. `from` is inferred from
+  the previous version tag; pass `from=<previous stable tag>` only when that
+  inference is wrong.
+- The token is a protected variable, which reaches protected refs only: the
+  `v*` tags must be **protected tags**. On an unprotected tag the pipeline runs
+  without the variable, `glab` is unauthenticated, and the API answers a
+  misleading `404 Project Not Found`. A pipeline's protected status is fixed at
+  creation, so retrying the job of a tag created before the protection fails
+  the same way: push a new tag.
+- A project access token expires (365 days at most): renew it every year, or
+  the job fails with `401`.
 - The API groups commits by their **`Changelog:` git trailer** (`added`,
   `changed`, `fixed`, `security`, `deprecated`, `performance`, `removed`,
   `other`),
