@@ -102,8 +102,9 @@ UV_PYTHON = { value = "{% if tools.python %}{{ tools.python.path }}{% endif %}",
 - **Node.js**: a `docs/` site or a front end uses the root `node`; no
   `.nvmrc` beside it.
 - **Container images are the one pin outside mise.** A `Dockerfile` builds
-  from its `FROM` tag (`rust:<version>`, `python:<version>`), which mise does
-  not read: keep that tag on the version `mise.toml` pins, and bump both in
+  from its `FROM` tag (`rust:<version>`, `python:<version>`) and copies tools
+  from image tags (`COPY --from=ghcr.io/astral-sh/uv:<version>`), which mise
+  does not read: keep each tag on the version `mise.toml` pins, and bump both in
   the same PR — a Renovate group spanning both managers does it
   (`dependency-update-conventions`). A group alone lets `mise.toml` run ahead
   of an image not yet published; the same skill says how to hold it back.

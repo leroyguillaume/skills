@@ -119,10 +119,13 @@ than a package name. Put the lockstep rule **after** the patch/minor
 catch-all: when several `packageRules` match, the later one's `groupName`
 wins.
 
-**A group can span managers.** A toolchain pinned in `mise.toml` and in a
-`Dockerfile` `FROM` is seen by `mise` and by `dockerfile`, which open one PR
-each; both carry the same `depName` (`rust`, `python`, `node`), so group on
-`matchDepNames`, never on `matchManagers`.
+**A tool pinned in `mise.toml` and in a Docker image is always one group**:
+`uv` in `mise.toml` and in `COPY --from=ghcr.io/astral-sh/uv:<version>`,
+`rust` in a `FROM` or a CI `image:`. Each manager opens its own PR: merge
+one and contributors and the image run two versions. Group on
+`matchDepNames`, never `matchManagers`, listing **both** names: only an
+official Docker Hub image shares the tool's (`rust`), not
+`ghcr.io/astral-sh/uv`.
 
 ```json
 {
@@ -133,21 +136,19 @@ each; both carry the same `depName` (`rust`, `python`, `node`), so group on
       "groupName": "minor and patch"
     },
     {
-      "description": "SDK and exporters only compile against the matching opentelemetry release",
-      "matchPackageNames": ["opentelemetry*"],
-      "groupName": "opentelemetry"
+      "description": "mise.toml and the Dockerfile stay on one uv",
+      "matchDepNames": ["uv", "ghcr.io/astral-sh/uv"],
+      "groupName": "uv"
     }
   ]
 }
 ```
 
 **Grouping is not enough: point `mise` at the image's tags.** `mise` reads a
-toolchain's versions from its own release feed (static.rust-lang.org,
-nodejs.org, python.org), `dockerfile` from the registry, and the official
-image ships days after the toolchain. A group only carries updates that
-exist, so its branch leaves with `mise.toml` alone and the `FROM` stays
-behind. A rule scoped to `mise` makes it read the image's tags instead, so it
-only moves to a version whose image is out — then mind the
+tool's versions from its own release feed, the Docker managers from the
+registry, and an image can ship days after the tool, so the group's branch
+leaves with `mise.toml` alone. A rule scoped to `mise` makes it read the
+image's tags instead — then mind the
 [missing timestamps](#renovate-configuration):
 
 ```json
@@ -170,7 +171,7 @@ real signal:
 | npm | `@astrojs/*` with `astro`; `react` with `react-dom`; `@typescript-eslint/*` |
 | pip | `boto3` with `botocore` |
 | Helm / Argo CD | a chart and its separately-sourced CRDs |
-| mise + dockerfile | a toolchain in `mise.toml` and its `FROM` image, with `mise` on the image's tags |
+| mise + Docker | a tool in `mise.toml` and its image: `rust`; `uv` with `ghcr.io/astral-sh/uv` |
 
 ## Clearing the PR queue
 
@@ -419,8 +420,8 @@ just never opens a PR, which looks exactly like being up to date.
 - Never document a rule with a comment when it takes a `description`.
 - In a repo with `.github/release.yaml`, never let a bot PR go in without
   the changelog-category label its release notes sort on.
-- Never group a toolchain across `mise` and `dockerfile` without pointing
-  `mise` at the image's tags.
+- Never leave a tool in `mise.toml` and a Docker image outside one group
+  naming both `depName`s, with `mise` on the image's tags.
 - Never tick a pending update on the dashboard to get past
   `minimumReleaseAge` on a grouped dependency — fix the rule.
 - Never patch lockstep bot PRs one by one — bump the family together and add
