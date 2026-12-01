@@ -44,6 +44,9 @@ helm = "<latest>"
 [settings]
 lockfile = true
 disable_backends = ["asdf", "vfox"]
+
+[hooks]
+enter = "task setup"
 ```
 
 - **Exact versions, resolved when written.** `"3.54.0"`, never `"3"` or
@@ -124,6 +127,23 @@ bare `pytest` and the IDE see the same variables.
 Secrets never go in `mise.toml`. They come from `mise.local.toml` or a `.env`
 loaded with `_.file = ".env"`, both gitignored, with a committed
 `.env.example` holding the names only.
+
+### `[hooks]`
+
+`enter = "task setup"`: entering the repository brings the project
+dependencies and the git hooks up to date, so a pull that changes the
+lockfile or adds a pre-commit hook needs no manual step. The hook calls the
+task, never the commands behind it, which stay in `Taskfile.yml`
+(`task-conventions`).
+
+- **`task setup` stays idempotent and quick**, since it runs on every entry:
+  `uv sync`, `npm install` and `pre-commit install` do nothing when nothing
+  changed. Anything slow or with side effects (a database, a
+  download) is a task of its own, run by hand.
+- **Only `mise activate` runs hooks**, not shims or `mise exec`: CI and
+  contributors without activation still run `task setup` themselves, and
+  CONTRIBUTING keeps it (`task-conventions`).
+- A repository with no `setup` task has no `enter` hook.
 
 ### Trust
 
