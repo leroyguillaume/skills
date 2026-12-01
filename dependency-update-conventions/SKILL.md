@@ -203,42 +203,38 @@ parallel.
 family are a single topic ([previous section](#group-what-must-move-together)):
 one session, one grouped PR.
 
-## Dependency dashboard on
+## Dependency dashboard off
 
-**The dashboard is on, always.** It is the only place that shows what
-Renovate decided *not* to open a PR for — blocked by a failed
-lookup, awaiting approval, deprecated datasource, explicitly ignored.
-
-Without it, **silence is ambiguous**: no PR for three months reads as "nothing
-to update" and means "the manager stopped matching after a refactor" just as
-often.
+**The dashboard is off, explicitly.** The open PRs are the review queue; an
+issue that stays open forever and is rewritten on every run is a second queue
+nobody works from. `config:recommended` turns it on through its
+`:dependencyDashboard` preset, so leaving the key out is not enough:
 
 ```json
 {
-  "dependencyDashboard": { "enabled": true, "title": "Dependency dashboard" }
+  "dependencyDashboard": { "enabled": false }
 }
 ```
 
-It is an object: a bare `true` or a separate `dependencyDashboardTitle` is the
-deprecated form, which Renovate migrates on the fly and flags with
-`Config needs migrating` on every run.
+It is an object: a bare `false` is the deprecated form, which Renovate
+migrates on the fly and flags with `Config needs migrating` on every run.
+Turning it off makes Renovate close the existing dashboard issue on its next
+run.
 
-- **Automerge breaks the dashboard, which is the second reason not to use
-  it.** Renovate writes the dashboard only on a pass that does not end in an
-  automerge, and gives up after one retry — so a run that merges anything
-  leaves the dashboard stale, and a repo that merges most days leaves it stale
-  for months, or needs a second pass forced with
-  `RENOVATE_FORCE: '{"automerge":false}'` just to write it.
-- `dependencyDashboardApproval: true` for majors is a good pairing with
-  no-automerge on a busy repo: the major waits on the dashboard until someone
-  ticks it, instead of sitting open as a stale PR.
+What the dashboard listed — updates blocked by a failed lookup, pending
+`minimumReleaseAge`, ignored — is in the Renovate job's debug log. Silence
+stays ambiguous without it: no PR for three months can mean "the manager
+stopped matching after a refactor", so a change to a manager, a custom manager
+or the files they match gets a dry run (see [Custom
+managers](#custom-managers)). Nothing that needs a tick on the dashboard is
+used: no `dependencyDashboardApproval`.
 
 ## Renovate configuration
 
 **Document rules with Renovate's own `description` field, not with comments.**
 Every `packageRules` entry, `customManagers` entry and custom datasource takes
-a `description`, and Renovate surfaces it — in the dependency dashboard and in
-the PR body — where a JSON5 comment is visible only to whoever opens the file.
+a `description`, and Renovate surfaces it in the PR body, where a JSON5
+comment is visible only to whoever opens the file.
 A rule whose match is not self-evident, a pin with a reason, an `ignoreDeps`
 entry: `description`, every time.
 
@@ -252,7 +248,7 @@ Baseline:
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "timezone": "Europe/Paris",
-  "dependencyDashboard": { "enabled": true },
+  "dependencyDashboard": { "enabled": false },
   "prHourlyLimit": 0,
   "prConcurrentLimit": 0,
   "minimumReleaseAge": "3 days",
@@ -287,8 +283,7 @@ Baseline:
   Renovate falls back to the registry's tag list, and the default
   `minimumReleaseAgeBehaviour: "timestamp-required"` leaves the update
   pending (`Marking 1 release(s) as pending, as they do not have a
-  releaseTimestamp`). Unpending it from the dashboard opens the PR but splits
-  its group. Two fixes, and the choice is the user's, so lay both out:
+  releaseTimestamp`). Two fixes, and the choice is the user's, so lay both out:
   `minimumReleaseAge: null` on a rule matching those images, its
   `description` saying the image's own publication is the delay; or Docker
   Hub credentials in `hostRules`, a new secret for the Renovate job
@@ -362,8 +357,8 @@ reads its registry but not aqua's: it skips aqua packages of the `http` type
 (write `helm`, not `aqua:helm/helm`) and asdf or vfox plugin paths, and
 misreads an aqua `version_filter` until a `packageRules` entry sets
 `extractVersion` for that tool (`cli/(?<version>.+)` for
-`aqua:biomejs/biome`). Check that every pin shows up under the dashboard's
-detected dependencies.
+`aqua:biomejs/biome`). Check that every pin shows up in a dry run's
+debug log, under `packageFiles with updates`.
 
 ### Custom datasources
 
@@ -407,7 +402,8 @@ just never opens a PR, which looks exactly like being up to date.
 - Never enable automerge, in any form.
 - Never add a `.github/dependabot.yaml`, and never leave Dependabot security
   updates on beside Renovate.
-- Never turn the dependency dashboard off.
+- Never leave the dependency dashboard on, nor rely on `config:recommended`
+  for it: set `dependencyDashboard: { "enabled": false }`.
 - Never commit a Renovate config without `renovate-config-validator
   --strict` passing on it.
 - Never add a custom manager without a `description` quoting the line it
@@ -422,7 +418,5 @@ just never opens a PR, which looks exactly like being up to date.
   the changelog-category label its release notes sort on.
 - Never leave a tool in `mise.toml` and a Docker image outside one group
   naming both `depName`s, with `mise` on the image's tags.
-- Never tick a pending update on the dashboard to get past
-  `minimumReleaseAge` on a grouped dependency — fix the rule.
 - Never patch lockstep bot PRs one by one — bump the family together and add
   the group in the same PR.
