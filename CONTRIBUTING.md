@@ -106,6 +106,9 @@ task lint
    and a skill never restates it in detail. A skill may recall such a rule in
    one line where it bears on it: the skills also deploy to clients that never
    read those instructions, so they cannot drop the reminder.
+5. Link a file on GitHub through `raw.githubusercontent.com`, not a
+   `github.com/…/blob/…` page: the blob pages answer the CI's link check with
+   intermittent HTTP 503s, and an agent reads the raw Markdown better anyway.
 
 ## Running the tests
 

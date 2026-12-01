@@ -15,7 +15,7 @@ description: >-
 # OpenSSF conventions
 
 A public repository is measured against two OpenSSF yardsticks:
-[Scorecard](https://github.com/ossf/scorecard/blob/main/docs/checks.md),
+[Scorecard](https://raw.githubusercontent.com/ossf/scorecard/main/docs/checks.md),
 which grades it automatically every week, and the
 [Best Practices badge](https://www.bestpractices.dev/en/criteria/0), which
 its maintainer self-certifies. Both mostly measure practices other skills

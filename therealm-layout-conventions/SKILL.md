@@ -16,7 +16,7 @@ description: >-
 
 # THEREALM GitOps layout conventions
 
-The [specification](https://github.com/therealm-tech/layout-spec/blob/v2.0/SPEC.md)
+The [specification](https://raw.githubusercontent.com/therealm-tech/layout-spec/v2.0/SPEC.md)
 says where every file goes and what it means; read the section a change
 touches rather than guessing, and cite it (`§6.8`) in a review. This skill
 covers what the specification leaves open, the traps, and the tooling. Argo CD
