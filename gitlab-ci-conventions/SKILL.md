@@ -253,6 +253,14 @@ release:
   titled by `.gitlab/changelog_config.yml`. The trailer must be on the commit
   that lands on the default branch. With squash merges, that is the squash
   commit message, set in the MR.
+- **Whoever writes a commit, human or agent, adds the trailer in that same
+  message** when users of the release should hear about it, not afterwards. A
+  commit without it is left out of the notes.
+  ```text
+  handle empty bearer tokens
+
+  Changelog: fixed
+  ```
 - The job image must carry the release tool the instance expects (`glab`, or
   `release-cli`, deprecated since GitLab 18.0).
 
