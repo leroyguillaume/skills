@@ -27,8 +27,8 @@ their checksums in [mise.lock](mise.lock):
   builds its hook environments with.
 - [skill-validator](https://github.com/agent-ecosystem/skill-validator)
   validates every `SKILL.md`'s structure, links, content and cross-language
-  contamination. The hook runs it too, but running it directly gives faster
-  feedback and is the only way to check external links (see
+  contamination. The hook runs it too, without the external links; running
+  it directly gives faster feedback and checks them (see
   [Running the tests](#running-the-tests)).
 - [pollen](https://github.com/groupbees/pollen): `pollen validate` checks
   that it can deploy every skill, as the CI does (see
@@ -136,8 +136,9 @@ Check the external links, which needs the network:
 task links
 ```
 
-`check` reports four groups — `structure`, `links` (relative ones only),
-`content`, `contamination` — and `--only` / `--skip` select among them. Two
+`check` reports four groups — `structure` (relative links included), `links`
+(external URLs, over the network), `content`, `contamination` — and `--only` /
+`--skip` select among them. Two
 failures come up often:
 
 - **`parsing frontmatter YAML: mapping values are not allowed in this
@@ -166,7 +167,7 @@ most are formatters or checks that name the file to fix. These need more:
 | --- | --- | --- |
 | `yamllint` | YAML style, per [.yamllint.yaml](.yamllint.yaml), with `--strict` so warning-level rules fail too | Fix the finding; block style only, no `---` opening a file |
 | `zizmor` | Workflow files match GitHub's schema, and their security: untrusted input in scripts, persisted checkout credentials, caches read by a publishing run, over-wide permissions. Runs with `--offline`, so it needs no token and no network, even with `GH_TOKEN` set | Follow the remediation its finding links to. Never add a `# zizmor: ignore[…]` comment or a `zizmor.yml` rule on your own: an exception is the maintainer's call |
-| `skill-validator` | Skill structure, relative links, content, contamination, with the `skill-validator` mise installs | See [Running the tests](#running-the-tests) |
+| `skill-validator` | Skill structure, relative links, content, contamination, with the `skill-validator` mise installs. Runs with `--skip links`, so it needs no network | See [Running the tests](#running-the-tests) |
 | `renovate-config-validator` | `renovate.json` is valid repo config, with `--strict` so a deprecated option that Renovate would only migrate on the fly fails too | `npx --package renovate -- renovate-config-validator --migrate renovate.json` rewrites it into the current form |
 | `mise-fmt` | `mise.toml` is formatted, with the `mise` on `PATH` | Re-run: it rewrites the file |
 | `no-co-authors` (`commit-msg` stage) | No `Co-Authored-By:` trailer or `Generated with` line in the commit message. Runs on `git commit` only: `pre-commit run --all-files`, and so CI, skips it | Rewrite the message; a commit has one author |
@@ -180,14 +181,14 @@ somewhere slower.
 
 | Workflow | What it does | Reproduce locally |
 | --- | --- | --- |
-| [`quality.yaml`](.github/workflows/quality.yaml) | Every job installs its tools with mise. `pre-commit` job: `task lint`. `skills` job: [groupbees/skill-action](https://github.com/groupbees/skill-action) runs `skill-validator check` and `pollen validate` on every skill, at the skill-validator version `mise.toml` pins, then `task links`; skill-validator runs with `--emit-annotations`, so its findings land on their line in the diff | `task lint`, `skill-validator check --strict --max-depth 1 .`, `task links` and `pollen validate` on a `pollen.yaml` selecting `.` (`repo: local`) |
+| [`quality.yaml`](.github/workflows/quality.yaml) | `pre-commit` job: `task lint`, with the tools mise installs. `skills` job: [groupbees/skill-action](https://github.com/groupbees/skill-action) runs `skill-validator check`, external links included, and `pollen validate` on every skill, at the skill-validator version `mise.toml` pins; skill-validator runs with `--emit-annotations`, so its findings land on their line in the diff | `task lint`, `skill-validator check --strict --max-depth 1 .` and `pollen validate` on a `pollen.yaml` selecting `.` (`repo: local`) |
 | [`renovate.yaml`](.github/workflows/renovate.yaml) | Weekly self-hosted Renovate run on [renovate.json](renovate.json); `workflow_dispatch` takes a `dryRun` and a `logLevel` | `workflow_dispatch` with `dryRun` |
 
 The `pre-commit` and `skills` checks are required to merge into `main`. The
 weekly run is for the external links: a documentation URL dies without any file
 here changing.
 
-The external-link check is not a pre-commit hook because it needs the network —
+The hook skips the external links because they need the network —
 a gate that fails on a train is a gate people learn to bypass.
 
 `quality` needs no secret and only reads the repository, so it runs the same

@@ -60,7 +60,9 @@ repos:
         name: skill-validator
         # Depth 1: the repo's own skills. Deeper sits Claude Code's synced/
         # mirror of the claude.ai skills, in the ~/.claude/skills checkout.
-        entry: skill-validator check --strict --max-depth 1 .
+        # The `links` group requests every external URL, so one upstream 503
+        # fails the commit; relative links are still checked, under `structure`.
+        entry: skill-validator check --strict --max-depth 1 --skip links .
         language: system
         files: ^(?!\.github/)[^/]+/
         pass_filenames: false

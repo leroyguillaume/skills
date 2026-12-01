@@ -42,24 +42,22 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: install the tools
+      # Only to read the pin below: the action downloads skill-validator itself.
+      - name: set up mise
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78  # v5.3.0
         with:
           cache: false
-          install_args: github:agent-ecosystem/skill-validator task
+          install: false
 
       - name: read the pinned skill-validator release
         id: skill-validator
         run: echo "version=v$(mise current github:agent-ecosystem/skill-validator)" >> "$GITHUB_OUTPUT"
 
+      # The action's `check` requests the external links too, so no separate
+      # `task links` step: a second pass only doubles the odds of an upstream
+      # 503 failing the job.
       - name: validate the skills with skill-validator and pollen
         uses: groupbees/skill-action@0e139db79d4d635ee7ffc973008e56e0e07da4a1  # v0.1.0
         with:
           skills-path: .
           skill-validator-version: ${{ steps.skill-validator.outputs.version }}
-
-      # `check` only resolves relative links. This one hits the network, which
-      # is why it lives here and not in a pre-commit hook.
-      - name: check the external links
-        if: ${{ !cancelled() }}
-        run: task links -- --emit-annotations
