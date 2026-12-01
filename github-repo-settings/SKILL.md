@@ -136,8 +136,9 @@ recoverable from the PR's "Restore branch" button for a while). Pass
 ## Protect the default branch with a ruleset
 
 Every repository with CI protects its default branch with a **ruleset**:
-no deletion, no force-push, changes through a pull request, and the
-unfiltered CI jobs required to merge. A ruleset, never a classic branch
+no deletion, no force-push, a linear history, changes through a pull
+request, the unfiltered CI jobs required to merge, and an admin bypass. A
+ruleset, never a classic branch
 protection rule: `ossf/scorecard-action`'s `GITHUB_TOKEN` can read a
 ruleset but not a classic rule's details, which need an admin token, so
 Scorecard's Branch-Protection check cannot grade a classic rule.
@@ -165,6 +166,7 @@ the repository:
   "rules": [
     {"type": "deletion"},
     {"type": "non_fast_forward"},
+    {"type": "required_linear_history"},
     {"type": "pull_request", "parameters": {
       "required_approving_review_count": 0,
       "dismiss_stale_reviews_on_push": true,
@@ -217,12 +219,16 @@ Notes:
   reported the new names, before it merges. A renamed or removed job
   otherwise blocks every pull request, its own included.
 - **0 approvals**: a lone maintainer cannot approve their own pull request.
-- **The admin bypass is there for `scripts/release.sh`**
-  (`release-script-conventions`), whose push lands the release commit
-  straight on the default branch, which the `pull_request` rule rejects. A
-  repository without that script sets `"bypass_actors": []`. Scorecard's
+- **The admin bypass is always there**, release script or not. It lets the
+  maintainer merge a pull request whose required checks fail, through the
+  merge box's bypass checkbox, and lets `scripts/release.sh`
+  (`release-script-conventions`) push the release commit straight on the
+  default branch, which the `pull_request` rule rejects. Scorecard's
   Branch-Protection check docks points for the bypass, a price accepted for
-  a release flow that stays one command.
+  a red check that must not hold a merge hostage.
+- **Linear history** refuses merge commits on the default branch: it holds
+  with the squash-only merge method above, and the merge box greys out
+  "Create a merge commit" even where that method is still enabled.
 - `strict_required_status_checks_policy` stays `false`: requiring the branch
   to be up to date makes every open pull request catch up and re-run its CI
   after each merge.
