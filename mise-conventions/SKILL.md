@@ -39,6 +39,7 @@ min_version = "<mise version this file needs>"
 [tools]
 task = "<latest>"
 pre-commit = "<latest>"
+"github:groupbees/pollen" = "<latest>"
 helm = "<latest>"
 
 [settings]
@@ -140,7 +141,9 @@ task, never the commands behind it, which stay in `Taskfile.yml`
 - **`task setup` stays idempotent and quick**, since it runs on every entry:
   `uv sync`, `npm install` and `pre-commit install` do nothing when nothing
   changed. Anything slow or with side effects (a database, a
-  download) is a task of its own, run by hand.
+  download) is a task of its own, run by hand, unless `sources` and
+  `generates` skip it when nothing changed, as the `skills` task does
+  (`pollen-conventions`).
 - **Only `mise activate` runs hooks**, not shims or `mise exec`: CI and
   contributors without activation still run `task setup` themselves, and
   CONTRIBUTING keeps it (`task-conventions`).
