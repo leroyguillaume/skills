@@ -8,8 +8,8 @@ description: >-
   setting up CI on GitLab; user asks about GitLab CI rules, runners,
   schedules, the vulnerability report, the coverage report, Releases or
   Pages.
-  SKIP when: the repo is on GitHub (`github-actions-conventions`). Load
-  `ci-conventions` alongside.
+  SKIP when: the repo is on GitHub (`github-actions-conventions`); project
+  merge settings (`gitlab-repo-settings`). Load `ci-conventions` alongside.
 ---
 
 # GitLab CI conventions
@@ -65,6 +65,13 @@ default:
   GitLab form of the "cancel superseded runs" rule. Never override it to
   `false`. Auto-cancel also needs the project setting *Auto-cancel redundant
   pipelines*, which is on by default. Leave it on.
+- **Merge train pipelines are MR pipelines**: `$CI_PIPELINE_SOURCE ==
+  "merge_request_event"`, with `$CI_MERGE_REQUEST_EVENT_TYPE` set to
+  `merge_train` (`detached` or `merged_result` on the MR's own pipelines).
+  Every job that gates the merge matches them through a `merge_request_event`
+  rule; never narrow one to a single event type, or the train merges what
+  that job never checked. The project settings that turn trains on are
+  `gitlab-repo-settings`.
 
 ## `rules:changes` traps
 

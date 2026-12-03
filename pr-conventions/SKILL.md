@@ -7,10 +7,11 @@ description: >-
   call that creates one); marking one ready (`gh pr ready`,
   `glab mr update --ready`, dropping `Draft:` from an MR title); changing its
   base or target branch; opening, rebasing or retargeting a stack of
-  dependent PRs or MRs; writing a PR or MR title or description.
+  dependent PRs or MRs; writing a PR or MR title or description; merging a
+  GitLab MR, or one falling behind its target.
   SKIP when: GitHub PR labels and release notes (`github-pr-conventions`), or
-  repo settings (`github-repo-settings`). On GitHub, load
-  `github-pr-conventions` alongside.
+  repo settings (`github-repo-settings`, `gitlab-repo-settings`). On GitHub,
+  load `github-pr-conventions` alongside.
 ---
 
 # Pull request conventions (`gh` and `glab`)
@@ -54,6 +55,23 @@ If the rebase conflicts, resolve it and **re-run the tests and the linters
 before opening the PR** — a conflict resolution is fresh code that nothing has
 checked yet. On a branch that was already pushed, force-push with
 `--force-with-lease`, never a bare `--force`.
+
+## On GitLab with a merge train, never rebase to merge
+
+When the project has merge trains on (`gitlab-repo-settings`), **an MR is
+never rebased by hand to get it merged**, even when GitLab shows it behind
+its target. It goes on the train with **Set to auto-merge** (or **Merge**
+when no pipeline runs); the train combines it with the target and the MRs
+ahead of it, tests that, and merges in order. A manual rebase only runs a
+pipeline the train runs anyway, and the next merge leaves the MR behind
+again.
+
+```bash
+glab mr merge <iid> --auto-merge
+```
+
+Never pass `--rebase` there. The rebases above still apply: before opening
+the MR, after a conflict drops it off the train, and in a stack.
 
 ## A merge deletes its source branch
 
