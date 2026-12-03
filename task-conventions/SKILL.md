@@ -59,8 +59,9 @@ tasks:
       - uv run pytest {{.CLI_ARGS}}
 ```
 
-- **The standard names**: `setup` (project dependencies and `pre-commit
-  install`, never the tools, which are `mise install`'s), `lint` (exactly
+- **The standard names**: `setup` (the agent skills through `skills`
+  (`pollen-conventions`), project dependencies and `pre-commit install`,
+  never the tools, which are `mise install`'s), `lint` (exactly
   `pre-commit run --all-files`, the gate CI runs), `test` (the whole suite),
   `coverage` and `coverage:summary` for a suite in any language but shell
   (`ci-conventions`; the language skill gives their commands), then `build`,
@@ -81,7 +82,8 @@ tasks:
 - **`deps` run in parallel.** Use them for independent prerequisites; for a
   sequence, list the steps in `cmds` (`- task: build`).
 - **`sources` / `generates` only on expensive steps** (a build, a code
-  generation), so they are skipped when nothing changed. A lint or a test
+  generation, a download such as `skills`), so they are skipped when nothing
+  changed. A lint or a test
   never: they must run every time.
 - **`requires: vars:`** for an input a task cannot run without, and
   **`preconditions`** with a `msg` for a state it needs (a running cluster, a

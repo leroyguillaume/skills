@@ -32,8 +32,9 @@ Everything here is Markdown that a client reads; there is nothing to build.
   [OpenCode](https://opencode.ai/docs/).
 - On Windows, [Git for Windows](https://gitforwindows.org): the commands in
   the skills are bash, and run in its Git Bash.
-- [pollen](https://github.com/groupbees/pollen), to deploy the skills into
-  several clients' directories. Not needed for a clone in `~/.claude/skills`.
+- [pollen](https://github.com/groupbees/pollen), to deploy the skills into a
+  project or into several clients' directories. Not needed for a clone in
+  `~/.claude/skills`.
 
 ### Installation
 
@@ -58,32 +59,52 @@ git fetch origin
 git checkout -f main
 ```
 
-#### Any Agent Skills client, with pollen
+#### In a project, with pollen
 
 [pollen](https://groupbees.github.io/pollen/) deploys skills from a git
-repository into the directories the clients read. This `pollen.yaml` installs
-every skill for the current user, in both Claude Code's directory and the
-cross-client `~/.agents/skills/`:
+repository into the directories the clients read. A project declares the
+skills its work calls for in a `pollen.yaml` at its root, pinned to a commit,
+and `pollen update` deploys them into its `.claude/skills/` and
+`.agents/skills/`:
 
 ```yaml
-targets:
-  - ~/.claude/skills
-  - ~/.agents/skills
+version: 2
+clients: all
+repos:
+  - repo: https://github.com/leroyguillaume/skills
+    revision: <commit SHA> # main
+    skills:
+      - path: commit-conventions
+      - path: yaml-conventions
+```
+
+[pollen-conventions](pollen-conventions/SKILL.md) covers the file, the task
+that deploys it and the Renovate manager that moves the pin.
+
+Claude Code ranks the user's skills above a project's of the same name: a
+skill also present in `~/.claude/skills` replaces the revision the project
+pins.
+
+#### Any Agent Skills client, for the current user, with pollen
+
+This `~/.config/pollen/pollen.yaml` installs every skill into Claude Code's
+`~/.claude/skills` and the cross-client `~/.agents/skills`:
+
+```yaml
+version: 2
+clients: all
 repos:
   - repo: https://github.com/leroyguillaume/skills
     revision: main
-    paths:
+    skills:
       - path: .
 ```
 
 ```sh
-pollen update
+pollen update --global
 ```
 
 ### Configuration
-
-Drop the `targets` block of the `pollen.yaml` to install into the current
-project instead (`.claude/skills/` and `.agents/skills/`).
 
 The descriptions of these skills together exceed Claude Code's default skill
 listing budget; [claude-config](https://github.com/leroyguillaume/claude-config#configuration)
@@ -105,8 +126,10 @@ git -C ~/.claude/skills pull --ff-only
 With pollen — skills removed here are removed from the targets too:
 
 ```sh
-pollen update
+pollen update --global
 ```
+
+A project moves to a new revision through its `pollen.yaml`.
 
 ## Contributing
 
