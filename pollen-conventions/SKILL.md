@@ -112,7 +112,7 @@ Not `.claude/` whole: `.claude/settings.json` is committed.
 
 ## Dependency updates
 
-Renovate bumps the SHA with a custom manager (`renovate-manager-conventions`),
+Renovate bumps the SHA with a custom manager (`renovate-setup-conventions`),
 never `pollen autoupdate`:
 
 ```json

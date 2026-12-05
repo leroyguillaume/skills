@@ -6,8 +6,8 @@ description: >-
   key in `package.json`; a repo has `.github/dependabot.yml`/`.yaml`; setting
   up automated updates; triaging or merging bot PRs, especially failing ones;
   user asks about update grouping or scheduling.
-  SKIP when: bumping a dependency by hand with no bot involved; managers and
-  datasources alone (`renovate-manager-conventions`).
+  SKIP when: bumping a dependency by hand with no bot involved; the CI job,
+  managers and datasources alone (`renovate-setup-conventions`).
 ---
 
 # Dependency-update conventions
@@ -18,10 +18,9 @@ description: >-
 config, one review flow: the same `renovate.json` shape on GitHub and on
 GitLab, and grouping rules that apply across every manager. A second bot only
 adds a second config to keep in step and a second place for a bump to come
-from. It runs self-hosted, from the repository's own CI
-(`renovate-ci-conventions`); which manager sees which file, and custom
-managers for the version strings no ecosystem knows about, are
-`renovate-manager-conventions`.
+from. How it runs — self-hosted, from the repository's own CI — and which
+manager sees which file, custom managers included for the version strings no
+ecosystem knows about, are `renovate-setup-conventions`.
 
 **Dependabot version updates are not used.** A repository that still has a
 `.github/dependabot.yaml` moves over in one PR:
@@ -76,7 +75,7 @@ timestamp — Docker Hub past 1000 tags, quay.io — stays pending forever. The
 delay it buys is the read before merging, which every bump gets anyway.
 
 **No `schedule` window**: the daily CI cron alone decides when Renovate runs,
-and a window misses GitHub's delayed runs (`renovate-ci-conventions`). Never
+and a window misses GitHub's delayed runs (`renovate-setup-conventions`). Never
 delay security updates: `vulnerabilityAlerts` is the only thing opening
 security PRs.
 
@@ -212,7 +211,7 @@ It is an object: a bare `false` is the deprecated form, which Renovate
 migrates on the fly and flags with `Config needs migrating` on every run.
 Turning it off makes Renovate close the existing dashboard issue on its next
 run. What the dashboard listed — updates blocked by a failed lookup, ignored —
-is in the Renovate job's debug log (`renovate-ci-conventions`). Nothing that
+is in the Renovate job's debug log (`renovate-setup-conventions`). Nothing that
 needs a tick on the dashboard is used: no `dependencyDashboardApproval`.
 
 ## Renovate configuration
