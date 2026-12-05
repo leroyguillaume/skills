@@ -31,7 +31,7 @@ version: 2
 clients: all
 repos:
   - repo: https://github.com/leroyguillaume/skills
-    revision: <commit SHA> # main
+    revision: <commit SHA>  # main
     skills:
       - path: commit-conventions
       - path: python-conventions
@@ -113,7 +113,7 @@ never `pollen autoupdate`:
       "description": "Skill sources in pollen.yaml, e.g. `repo: https://github.com/<owner>/<repo>` followed by `revision: <sha> # main`",
       "customType": "regex",
       "managerFilePatterns": ["/(^|/)pollen\\.ya?ml$/"],
-      "matchStrings": ["repo: (?<depName>https://\\S+)\\s+revision: (?<currentDigest>[0-9a-f]{40}) # (?<currentValue>\\S+)"],
+      "matchStrings": ["repo: (?<depName>https://\\S+)\\s+revision: (?<currentDigest>[0-9a-f]{40})\\s+#\\s+(?<currentValue>\\S+)"],
       "datasourceTemplate": "git-refs"
     }
   ]
