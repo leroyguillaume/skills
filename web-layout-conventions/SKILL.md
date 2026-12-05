@@ -40,8 +40,8 @@ rendered page.
 
 - **Never truncate a row's name, amount or status while the row has room**:
   give the width to the column that carries meaning.
-- **A truncated value stays reachable on hover and on focus or tap**: a
-  `title` alone shows nothing on a touch screen.
+- **A truncated value shows in full on hover**: a `title` holding the whole
+  value is enough.
 - **Numbers are never cut.** One too wide is scaled, with one scale per
   column stated in its header — "Revenue (k€)" — never `1.2M` next to `950`.
 - **One wrapped label must not double one row's height**: shorten it, or give
