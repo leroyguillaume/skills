@@ -65,7 +65,7 @@ description: >-
   version in an `ARG CARGO_CHEF_VERSION=<latest release>` resolved when you
   write it, preceded by `# renovate: datasource=crate depName=cargo-chef` for
   the Renovate custom manager that keeps it current
-  (`dependency-update-conventions`). The `ARG` sits at the top of the
+  (`renovate-manager-conventions`). The `ARG` sits at the top of the
   `Dockerfile` with the other version knobs (`docker-conventions`) and is
   redeclared, bare, in the `chef` stage: an `ARG` before `FROM` is not visible
   inside a stage. Stage it `chef` → `planner` (`cargo chef prepare`) →

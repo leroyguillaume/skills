@@ -7,9 +7,10 @@ description: >-
   Renovate (`renovatebot/github-action`, the `renovate/renovate` image, a
   `RENOVATE_*` variable); choosing between self-hosted Renovate and the Mend
   app; Renovate PRs arrive with no CI, or `mise.toml` updates never move; user
-  asks how to dry-run Renovate or which token it needs.
+  asks how to dry-run Renovate, where it logs what it skipped, or which token
+  it needs.
   SKIP when: editing the Renovate config alone
-  (`dependency-update-conventions`).
+  (`dependency-update-conventions`, `renovate-manager-conventions`).
 ---
 
 # Renovate CI conventions
@@ -30,7 +31,7 @@ is specific to Renovate:
   alerts: read**, or `vulnerabilityAlerts` has nothing to act on.
 - **A `workflow_dispatch` `dryRun` input** wired to `RENOVATE_DRY_RUN`, and a
   `logLevel` choice input. This is what makes "dry-run a custom manager before
-  merging it" (`dependency-update-conventions`) a thing somebody can actually
+  merging it" (`renovate-manager-conventions`) a thing somebody can actually
   do, rather than advice.
 - **`RENOVATE_ALLOWED_UNSAFE_EXECUTIONS: mise`** in the job's `env` when the
   repo has a `mise.lock`. Updating the lock runs `mise lock`, which Renovate
@@ -40,8 +41,17 @@ is specific to Renovate:
 
 Schedule it (`cron`) rather than running it on push: dependency updates are
 not a property of a commit. **Daily**, because the config sets no `schedule`
-window (`dependency-update-conventions`) — GitHub delays a scheduled run by
-hours, past any window — so the cron alone decides when updates arrive.
+window (`dependency-update-conventions`), so the cron alone decides when
+updates arrive. GitHub delays a scheduled run by hours: a window like
+`before 4am on monday` misses the run and its updates sit
+`Awaiting Schedule`, and with no PR cap and a session clearing the queue,
+batching buys nothing.
+
+**The debug log is where Renovate says what it skipped.** With the dependency
+dashboard off (`dependency-update-conventions`), updates blocked by a failed
+lookup, ignored ones, and every pin a manager extracted — under
+`packageFiles with updates` — show up nowhere else. A dry run with
+`logLevel: debug` reads it without opening a PR.
 
 On GitLab the same run is a scheduled pipeline job with the token in a masked
 CI/CD variable (`gitlab-ci-conventions`).
