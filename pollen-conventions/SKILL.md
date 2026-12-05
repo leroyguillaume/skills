@@ -5,7 +5,7 @@ description: >-
   pinned to a commit and deployed into the project.
   TRIGGER when: creating or editing `pollen.yaml`; adding, removing or bumping
   a skill a project uses; anything under `.claude/skills/` or `.agents/skills/`
-  in a repository; scaffolding a project; a project adopts a new technology;
+  in a repository; scaffolding a project;
   user asks how a project gets its agent skills, or about pollen.
   SKIP when: writing a skill's content; the user-level skill directories only
   (`~/.claude/skills`, `~/.agents/skills`).
@@ -52,15 +52,6 @@ repos:
   nothing reviewed, which is why `mise.toml` takes exact versions too. Keep
   `repo` first and `revision` right after it: the Renovate manager below reads
   them in that order.
-- **Each skill named** (`path: <skill>`), never a whole source (`path: .`).
-  Every session carries the listing of every deployed skill, so a project
-  deploys the ones its work calls for: the generic ones (commits, pull
-  requests, README, CONTRIBUTING, YAML, mise, Task, pre-commit, CI and its
-  platform) plus one per technology in use. A Python CLI has no
-  `helm-conventions`. A skill a new revision adds reaches the project through
-  a reviewed line here, not hidden in a SHA bump.
-- **A change that brings a technology adds its skill** in the same change; one
-  that removes the last of it removes the skill.
 - **The project's own skills** live in `skills/<name>/SKILL.md`, deployed by
   the `repo: local` entry, never written straight into `.claude/skills/`: the
   deployed directories then hold only what pollen puts there, and are ignored
