@@ -46,7 +46,7 @@ is `yaml-conventions`.
   Resolve it with `git ls-remote --tags https://github.com/<owner>/<repo>
   '<tag>^{}'`.
 - Renovate's `github-actions` manager bumps the SHAs and their tag comments
-  together (`dependency-update-conventions`).
+  together (`renovate-setup-conventions`).
 - Never use a bare branch or tag ref (`@v4`, `@main`, `@stable`).
 - **A same-repository action or reusable workflow is `uses: $/<path>`**,
   never `./<path>`: `$/` resolves to the running commit, needs no checkout,

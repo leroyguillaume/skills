@@ -231,7 +231,7 @@ waits on the other downloads nor fails when one of them does. Name them as
 
 Renovate's `mise` manager bumps `mise.toml` and `mise.lock` together,
 toolchains included, once a self-hosted run allows it to execute `mise`
-(`allowedUnsafeExecutions`, see `renovate-ci-conventions`); without
+(`allowedUnsafeExecutions`, see `renovate-setup-conventions`); without
 that, it bumps neither. It is on by default; a config with an
 `enabledManagers` list has to name it.
 

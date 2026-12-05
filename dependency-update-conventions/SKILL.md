@@ -4,9 +4,10 @@ description: >-
   Renovate configuration and its PRs; Dependabot version updates are not used.
   TRIGGER when: editing `renovate.json`/`.json5`, `.renovaterc`, a `renovate`
   key in `package.json`; a repo has `.github/dependabot.yml`/`.yaml`; setting
-  up automated updates; adding a custom manager; triaging or merging bot PRs,
-  especially failing ones; user asks about update grouping or scheduling.
-  SKIP when: bumping a dependency by hand with no bot involved.
+  up automated updates; triaging or merging bot PRs, especially failing ones;
+  user asks about update grouping or scheduling.
+  SKIP when: bumping a dependency by hand with no bot involved; the CI job,
+  managers and datasources alone (`renovate-setup-conventions`).
 ---
 
 # Dependency-update conventions
@@ -15,12 +16,11 @@ description: >-
 
 **Renovate owns every dependency update, on every platform.** One bot, one
 config, one review flow: the same `renovate.json` shape on GitHub and on
-GitLab, custom managers for the version strings no ecosystem knows about
-(a chart version in a catalog, a tool in a `Dockerfile` `ARG`), the `mise`
-manager for `mise.toml` and `mise.lock`, and grouping rules that apply
-across all of them. A second bot only adds a second config to keep
-in step and a second place for a bump to come from. It runs self-hosted, from
-the repository's own CI (`renovate-ci-conventions`).
+GitLab, and grouping rules that apply across every manager. A second bot only
+adds a second config to keep in step and a second place for a bump to come
+from. How it runs — self-hosted, from the repository's own CI — and which
+manager sees which file, custom managers included for the version strings no
+ecosystem knows about, are `renovate-setup-conventions`.
 
 **Dependabot version updates are not used.** A repository that still has a
 `.github/dependabot.yaml` moves over in one PR:
@@ -37,35 +37,25 @@ the repository's own CI (`renovate-ci-conventions`).
    Dependabot **alerts** on — they are where Renovate reads the advisories
    from (`github-repo-settings`).
 
-**Pins stay pins.** The `github-actions` manager bumps a SHA-pinned `uses:`
-together with its trailing `# vX.Y.Z` comment, and the `pre-commit` manager a
-`rev: <sha>  # frozen: <tag>` line — but `pre-commit` is **off by default**
-and must be enabled, or the hook revisions silently stop moving. It follows
-hooks hosted on GitHub, GitLab and Forgejo only, and bumps
-`additional_dependencies` only for a hook that declares `language: golang`,
-`node` or `python`; any other one is bumped by hand.
-
 ## Never automerge
 
 **No automerge, in any form.** Not `automerge: true`, not an automerge preset
 (`:automergeMinor`, `:automergeDigest`, …), not `platformAutomerge`, and not
 a workflow that runs `gh pr merge --auto` on a bot PR.
 
-The reason is not fear of breakage — it is that **a dependency bump is a
-change to production that nobody read**. Green CI is not a review: it proves
-the tests that already existed still pass, which is exactly the bar a
-compromised release is built to clear. The supply-chain attacks that matter
-all ship a version whose test suite is green.
+**A dependency bump is a change to production that nobody read.** Green CI is
+not a review: it proves the existing tests still pass, which is exactly the
+bar a compromised release is built to clear — the supply-chain attacks that
+matter all ship a version whose test suite is green.
 
-**`platformAutomerge: false` does not disable automerge**, and reads as though
-it does. It only chooses *who* merges: with `automerge: true` still set,
-Renovate merges the PR itself instead of handing GitHub's auto-merge the job.
+**`platformAutomerge: false` does not disable automerge**, though it reads as
+if it does: with `automerge: true` still set, Renovate merges the PR itself
+instead of handing GitHub's auto-merge the job.
 
-The cost is real and is paid deliberately: someone reads the bump, then
-presses merge — the user, or a session clearing the queue
-([below](#clearing-the-pr-queue)). A session merging on green CI alone is
-automerge under another name. Bring the number of presses down with
-**grouping**, never with automerge:
+Someone reads each bump, then presses merge — the user, or a session clearing
+the queue ([below](#clearing-the-pr-queue)); a session merging on green CI
+alone is automerge under another name. Fewer presses come from **grouping**,
+never from automerge:
 
 - group patch and minor updates per ecosystem into one PR; keep every major
   on its own, because that one needs the release notes read;
@@ -73,9 +63,9 @@ automerge under another name. Bring the number of presses down with
   breakage rather than noise; see the next section.
 
 **No rate limits**: `config:recommended` caps PRs at two an hour and ten
-open; set `prHourlyLimit` and `prConcurrentLimit` to `0`. A session clears
-the queue, a dozen PRs as easily as two, so a cap only holds updates back —
-security fixes included.
+open; set `prHourlyLimit` and `prConcurrentLimit` to `0`. A session clears a
+dozen PRs as easily as two, so a cap only holds updates back — security
+fixes included.
 
 **No release age**: no `minimumReleaseAge`, at the top level or in a rule.
 An update younger than the threshold opens no PR and, with the dashboard off,
@@ -84,28 +74,24 @@ the family and breaks the lockstep it exists for; and a release with no
 timestamp — Docker Hub past 1000 tags, quay.io — stays pending forever. The
 delay it buys is the read before merging, which every bump gets anyway.
 
-**No `schedule` window**: the CI cron decides when Renovate runs, daily
-(`renovate-ci-conventions`). GitHub delays scheduled runs by hours, so a
-window like `before 4am on monday` misses the run and its updates sit
-`Awaiting Schedule`; with no cap and a session clearing the queue, batching
-buys nothing. Never delay security updates: `vulnerabilityAlerts` is the only
-thing opening security PRs.
+**No `schedule` window**: the daily CI cron alone decides when Renovate runs,
+and a window misses GitHub's delayed runs (`renovate-setup-conventions`). Never
+delay security updates: `vulnerabilityAlerts` is the only thing opening
+security PRs.
 
 ## Group what must move together
 
 Some packages are released in lockstep: a core crate and its SDK and
 exporters, a framework and its integrations, two charts version-locked
 upstream, the chart and the CRD set that are two sources of one `Application`.
-A bot opens **one PR per package**, and each of them is broken on its own —
-either it fails to build, or it merges alone and runs a combination nobody
-tested.
+A bot opens **one PR per package**, each broken on its own — it fails to
+build, or merges alone and runs a combination nobody tested.
 
-**Spot it on the PRs themselves.** Several bot PRs for the same family, opened
-together, all red with type or trait mismatches between sibling packages
+**Spot it on the PRs themselves.** Several bot PRs for one family, opened
+together, all red with type or trait mismatches between siblings
 (`expected X, found X` naming two versions of one crate, a method or trait
-impl that "does not exist" on a type from the sibling), are one lockstep
-group, not N bugs. Bumping one member leaves two versions of the core in the
-dependency graph; that is the whole error.
+impl that "does not exist" on a sibling's type), are one lockstep group, not
+N bugs: bumping one member leaves two versions of the core in the graph.
 
 **Then, instead of patching each PR:**
 
@@ -199,7 +185,7 @@ checkout up to date, as after any merge.
 whose release notes announce a breaking change the code has to absorb. The
 session clearing the queue launches one per such PR — a visible session of
 its own inside herdr (`herdr-delegation`), a sub-agent otherwise — and does
-not dig into it itself, not even a quick read of the failing job's log. The
+not dig into it itself, not even a quick read of the failing job's log: the
 investigation would fill the context that holds the queue, the fix needs its
 own branch, PR and CI round-trips, and several failing PRs move forward in
 parallel.
@@ -224,26 +210,19 @@ nobody works from. `config:recommended` turns it on through its
 It is an object: a bare `false` is the deprecated form, which Renovate
 migrates on the fly and flags with `Config needs migrating` on every run.
 Turning it off makes Renovate close the existing dashboard issue on its next
-run.
-
-What the dashboard listed — updates blocked by a failed lookup, ignored — is
-in the Renovate job's debug log. Silence stays ambiguous without it: no PR for three months can mean "the manager
-stopped matching after a refactor", so a change to a manager, a custom manager
-or the files they match gets a dry run (see [Custom
-managers](#custom-managers)). Nothing that needs a tick on the dashboard is
-used: no `dependencyDashboardApproval`.
+run. What the dashboard listed — updates blocked by a failed lookup, ignored —
+is in the Renovate job's debug log (`renovate-setup-conventions`). Nothing that
+needs a tick on the dashboard is used: no `dependencyDashboardApproval`.
 
 ## Renovate configuration
 
 **Document rules with Renovate's own `description` field, not with comments.**
 Every `packageRules` entry, `customManagers` entry and custom datasource takes
 a `description`, and Renovate surfaces it in the PR body, where a JSON5
-comment is visible only to whoever opens the file.
-A rule whose match is not self-evident, a pin with a reason, an `ignoreDeps`
-entry: `description`, every time.
-
-So plain **`renovate.json`** is enough; `renovate.json5` only for commentary
-that should not appear in a PR body.
+comment is visible only to whoever opens the file. A rule whose match is not
+self-evident, a pin with a reason, an `ignoreDeps` entry: `description`,
+every time. So plain **`renovate.json`** is enough; `renovate.json5` only for
+commentary that should not appear in a PR body.
 
 Baseline, for a repo that has a `dependencies` label:
 
@@ -264,11 +243,10 @@ Baseline, for a repo that has a `dependencies` label:
   hook.** Renovate renames options between releases and keeps accepting the
   old names, so a stale key never fails a run: it only logs
   `Config needs migrating`, where nobody looks. `--strict` fails on it
-  instead, and when the `pre-commit` manager bumps the hook to a Renovate
-  release that renames a key, that bump's CI goes red; `--migrate` rewrites
-  the file into the current form. `--no-global` is not optional: given file
-  names, as the hook passes them, the validator checks them as self-hosted
-  global config and misses repo-config problems.
+  instead, so the bump of the hook to a Renovate release that renames a key
+  goes red; `--migrate` rewrites the file into the current form. `--no-global`
+  is not optional: given file names, as the hook passes them, the validator
+  checks them as self-hosted global config and misses repo-config problems.
 
   ```yaml
   - repo: https://github.com/renovatebot/pre-commit-hooks
@@ -307,12 +285,10 @@ Baseline, for a repo that has a `dependencies` label:
 - **Match the repository's commit style**, read from `git log --oneline`
   rather than assumed. Renovate's default is `chore(deps): …`; a repo writing
   lowercase `<area>: <imperative>` subjects sets `semanticCommits: "disabled"`
-  and its own `commitMessage*` keys.
-
-  **The `commitMessage*` keys belong in a `packageRules` entry matching every
-  package, not at the top level** — manager defaults (`Helm release
-  {{depName}}`, and one per manager) beat top-level `commitMessage*`, so a
-  top-level setting silently applies to some managers and not others:
+  and its own `commitMessage*` keys — **in a `packageRules` entry matching
+  every package, not at the top level**: manager defaults (`Helm release
+  {{depName}}`, and one per manager) beat top-level `commitMessage*`, which
+  then applies to some managers and not others:
 
   ```json
   {
@@ -327,74 +303,6 @@ Baseline, for a repo that has a `dependencies` label:
   in git), `bump` or the ecosystem default for a published library (pinning a
   library's ranges pushes the conflict onto its consumers).
 
-### Scope the built-in managers before writing a custom one
-
-Renovate ships managers for far more than lockfiles, and in a GitOps repo they
-do most of the work: **`argocd`** (chart versions in `Application` manifests),
-**`helm-values`**, **`crossplane`**, **`kubernetes`**, **`pre-commit`**. Check
-whether one already sees your file before reaching for a regex.
-
-Most of them are **off, or scoped to filenames that do not match your layout**,
-until you point them at it — that is the usual reason "Renovate isn't picking
-this up":
-
-```json
-{
-  "argocd": {
-    "managerFilePatterns": ["/^apps/.*\\.yaml$/"]
-  },
-  "helm-values": {
-    "managerFilePatterns": ["/(^|/)values\\.ya?ml$/"]
-  },
-  "pre-commit": { "enabled": true }
-}
-```
-
-**A manager that sees the file can still skip an entry, silently.** `mise`
-reads its registry but not aqua's: it skips aqua packages of the `http` type
-(write `helm`, not `aqua:helm/helm`) and asdf or vfox plugin paths, and
-misreads an aqua `version_filter` until a `packageRules` entry sets
-`extractVersion` for that tool (`cli/(?<version>.+)` for
-`aqua:biomejs/biome`). Check that every pin shows up in a dry run's
-debug log, under `packageFiles with updates`.
-
-### Custom datasources
-
-When the *manager* exists but nothing knows how to list versions — a dashboard
-id on a vendor's API, an internal index — declare a `customDatasources` entry
-with a `transformTemplates` JSONata expression mapping the response onto
-`releases[].version`. It pairs with a custom manager: the manager finds the
-string, the datasource says what newer looks like.
-
-Give it a `versioningTemplate` that matches reality. A bare incrementing
-integer with `semver` versioning classifies **every** bump as a major, which
-then trips whatever gate you put on majors — use a `regex:` versioning instead
-and say so in the `description`.
-
-### Custom managers
-
-Each one needs a `description` saying which file it matches and quoting a
-line it matches — a regex over someone else's format is unreadable six months
-later:
-
-```json
-{
-  "customManagers": [
-    {
-      "description": "Chart versions in the app catalog, e.g. `// renovate: datasource=docker depName=…` followed by `version: '1.2.3',`",
-      "customType": "regex",
-      "managerFilePatterns": ["/^apps/[^/]+/catalog\\.libsonnet$/"],
-      "matchStrings": ["datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+version: '(?<currentValue>[^']+)'"],
-      "versioningTemplate": "semver"
-    }
-  ]
-}
-```
-
-**Dry-run a custom manager before merging it** (`renovate --dry-run`, or the
-debug log of the next run). A regex that matches nothing fails silently — it
-just never opens a PR, which looks exactly like being up to date.
-
 **Never:**
 
 - Never enable automerge, in any form.
@@ -408,10 +316,6 @@ just never opens a PR, which looks exactly like being up to date.
   for it: set `dependencyDashboard: { "enabled": false }`.
 - Never commit a Renovate config without `renovate-config-validator
   --strict` passing on it.
-- Never add a custom manager without a `description` quoting the line it
-  matches, and never merge one without a dry run.
-- Never leave the `pre-commit` manager off in a repo with a
-  `.pre-commit-config.yaml`.
 - Never take `platformAutomerge: false` for "automerge is off".
 - Never put `commitMessage*` at the top level and assume it applies — manager
   defaults win.
