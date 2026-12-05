@@ -27,8 +27,9 @@ the repository's own CI (`renovate-ci-conventions`).
 
 1. Map each Dependabot ecosystem to the Renovate manager that covers it
    (`github-actions`, `cargo`, `npm`, `pip_requirements`/`pep621`,
-   `dockerfile`, `pre-commit`, …), and carry its groups, cooldown and labels
-   over to `packageRules`, `minimumReleaseAge` and `labels`.
+   `dockerfile`, `pre-commit`, …), and carry its groups and labels over to
+   `packageRules` and `labels`. Its `cooldown` is dropped: no release age
+   ([below](#never-automerge)).
 2. Delete `.github/dependabot.yaml` in the same PR, so no ecosystem has two
    owners for even one run.
 3. Turn Dependabot **security updates** off: Renovate's `vulnerabilityAlerts`
@@ -69,14 +70,19 @@ automerge under another name. Bring the number of presses down with
 - group patch and minor updates per ecosystem into one PR; keep every major
   on its own, because that one needs the release notes read;
 - **group what must move together** — a different reason, which prevents
-  breakage rather than noise; see the next section;
-- `minimumReleaseAge` so a release has to survive a few days in the wild
-  before it is proposed.
+  breakage rather than noise; see the next section.
 
 **No rate limits**: `config:recommended` caps PRs at two an hour and ten
 open; set `prHourlyLimit` and `prConcurrentLimit` to `0`. A session clears
 the queue, a dozen PRs as easily as two, so a cap only holds updates back —
 security fixes included.
+
+**No release age**: no `minimumReleaseAge`, at the top level or in a rule.
+An update younger than the threshold opens no PR and, with the dashboard off,
+shows up nowhere; a group's members age apart, so its PR leaves with part of
+the family and breaks the lockstep it exists for; and a release with no
+timestamp — Docker Hub past 1000 tags, quay.io — stays pending forever. The
+delay it buys is the read before merging, which every bump gets anyway.
 
 **No `schedule` window**: the CI cron decides when Renovate runs, daily
 (`renovate-ci-conventions`). GitHub delays scheduled runs by hours, so a
@@ -148,8 +154,7 @@ official Docker Hub image shares the tool's (`rust`), not
 tool's versions from its own release feed, the Docker managers from the
 registry, and an image can ship days after the tool, so the group's branch
 leaves with `mise.toml` alone. A rule scoped to `mise` makes it read the
-image's tags instead — then mind the
-[missing timestamps](#renovate-configuration):
+image's tags instead:
 
 ```json
 {
@@ -221,9 +226,8 @@ migrates on the fly and flags with `Config needs migrating` on every run.
 Turning it off makes Renovate close the existing dashboard issue on its next
 run.
 
-What the dashboard listed — updates blocked by a failed lookup, pending
-`minimumReleaseAge`, ignored — is in the Renovate job's debug log. Silence
-stays ambiguous without it: no PR for three months can mean "the manager
+What the dashboard listed — updates blocked by a failed lookup, ignored — is
+in the Renovate job's debug log. Silence stays ambiguous without it: no PR for three months can mean "the manager
 stopped matching after a refactor", so a change to a manager, a custom manager
 or the files they match gets a dry run (see [Custom
 managers](#custom-managers)). Nothing that needs a tick on the dashboard is
@@ -241,7 +245,7 @@ entry: `description`, every time.
 So plain **`renovate.json`** is enough; `renovate.json5` only for commentary
 that should not appear in a PR body.
 
-Baseline:
+Baseline, for a repo that has a `dependencies` label:
 
 ```json
 {
@@ -251,8 +255,7 @@ Baseline:
   "dependencyDashboard": { "enabled": false },
   "prHourlyLimit": 0,
   "prConcurrentLimit": 0,
-  "minimumReleaseAge": "3 days",
-  "addLabels": ["renovate"],
+  "addLabels": ["renovate", "dependencies"],
   "lockFileMaintenance": { "enabled": true, "schedule": ["on monday"] }
 }
 ```
@@ -277,35 +280,30 @@ Baseline:
           - --no-global
   ```
 
-- **`minimumReleaseAge` waits forever on a release with no timestamp.**
-  Docker Hub's anonymous API refuses to page past 1000 tags, which official
-  images such as `rust` or `node` exceed, and quay.io gives no dates either:
-  Renovate falls back to the registry's tag list, and the default
-  `minimumReleaseAgeBehaviour: "timestamp-required"` leaves the update
-  pending (`Marking 1 release(s) as pending, as they do not have a
-  releaseTimestamp`). Two fixes, and the choice is the user's, so lay both out:
-  `minimumReleaseAge: null` on a rule matching those images, its
-  `description` saying the image's own publication is the delay; or Docker
-  Hub credentials in `hostRules`, a new secret for the Renovate job
-  (`renovate-ci-conventions`).
 - **Lock file maintenance is on.** Renovate rewrites a lockfile only when a
   direct dependency moves, so without it a transitive dependency in
   `Cargo.lock`, `uv.lock` or `mise.lock` stays on the version it was first
   locked at, CVE fixes included. It opens one PR a week, `on monday`: its
   default `before 4am on monday` misses a delayed run.
 
-- **Every bot PR carries `renovate`.** With a personal token its PRs have a
-  human author, so the label is what lists the queue
-  (`gh pr list --label renovate`). `addLabels` merges, where a `labels` in
-  `packageRules` or `vulnerabilityAlerts` replaces `labels` wholesale. When
-  the repo has `.github/release.yaml`, also set
-  `"labels": ["<changelog-category label>"]` so bot PRs land in the right
-  release-notes section — see `github-pr-conventions`, and read the
-  repo's actual labels rather than inventing one. With a `security`
-  category, `"vulnerabilityAlerts": {"labels": ["security"]}` files the CVE
-  fixes there, as the release notes must. Without that file, set no
-  category label. Relabelling a bot PR by hand is lost on the next one, so
-  fix the config.
+- **Every bot PR carries `renovate`, and `dependencies` when the repo has
+  that label**, on every platform. With a personal token its PRs have a
+  human author, so `renovate` is what lists the queue
+  (`gh pr list --label renovate`, `glab mr list --label renovate`): it is
+  mandatory. `dependencies` is used only if the repo's label list already
+  has it. Both go in top-level `addLabels`, which merges, where a `labels` in
+  `packageRules` or `vulnerabilityAlerts` replaces `labels` wholesale. Any
+  Renovate config touched — set up, edited, or met while clearing the queue —
+  that lacks them gets them in that change.
+
+  When the repo has `.github/release.yaml` and its category for bot PRs is
+  not `dependencies`, also set `"labels": ["<changelog-category label>"]`
+  (`github-pr-conventions`). With a `security` category,
+  `"vulnerabilityAlerts": {"labels": ["security"]}` files the CVE fixes
+  there, as the release notes must: *Security* comes before *Dependencies*
+  in `release.yaml`, so it wins. Without that file, set no category label
+  beyond `dependencies`. Relabelling a bot PR by hand is lost on the next
+  one, so fix the config.
 - **Match the repository's commit style**, read from `git log --oneline`
   rather than assumed. Renovate's default is `chore(deps): …`; a repo writing
   lowercase `<area>: <imperative>` subjects sets `semanticCommits: "disabled"`
@@ -400,6 +398,10 @@ just never opens a PR, which looks exactly like being up to date.
 **Never:**
 
 - Never enable automerge, in any form.
+- Never leave a Renovate config without `renovate` in top-level
+  `addLabels`, nor without `dependencies` there when the repo has that label.
+- Never set `minimumReleaseAge`, nor translate a Dependabot `cooldown` into
+  it.
 - Never add a `.github/dependabot.yaml`, and never leave Dependabot security
   updates on beside Renovate.
 - Never leave the dependency dashboard on, nor rely on `config:recommended`
