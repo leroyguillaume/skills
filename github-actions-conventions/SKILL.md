@@ -36,6 +36,19 @@ is `yaml-conventions`.
   toolchain`. Proper nouns keep their capitals (`Rust`, `GHCR`, `GitHub`).
 - Keep step names **static**. Never interpolate `${{ }}` into a `name:`.
 
+## Runner image
+
+Every job runs on the **latest GA Ubuntu image**, named explicitly:
+`runs-on: ubuntu-26.04`, and `ubuntu-26.04-arm` for arm64. Never
+`ubuntu-latest`: its target moves on GitHub's schedule, in the middle of a
+repo's life, and breaks a pipeline nobody touched.
+
+The latest GA image is the newest Ubuntu row in the table of
+[GitHub's runner images](https://github.com/actions/runner-images#available-images);
+its `-latest` label sits on it or just behind it. Move every `runs-on` to the
+new label when a new release reaches GA. An older image is not a deviation to
+report, but a newer one is the target. The `26.04` here is only the example.
+
 ## Pin actions by SHA
 
 - Pin **every** `uses:` to a full commit SHA, with a trailing comment naming
@@ -120,7 +133,7 @@ are required, in the default branch's ruleset (`github-repo-settings`).
 
 ## `coverage`
 
-One job on `ubuntu-24.04`, `contents: read`, so it runs the same on a fork's
+One job on `ubuntu-26.04`, `contents: read`, so it runs the same on a fork's
 pull request. After the checkout, `jdx/mise-action` and the language's build
 cache (`rust-cache` with its `save-if`, below):
 
@@ -152,8 +165,8 @@ cache (`rust-cache` with its `save-if`, below):
 
 ## `build` and `release`
 
-- Multi-arch: a static `matrix` with `amd64` on `ubuntu-24.04` and `arm64` on
-  `ubuntu-24.04-arm`.
+- Multi-arch: a static `matrix` with `amd64` on `ubuntu-26.04` and `arm64` on
+  `ubuntu-26.04-arm`.
 - Tags and labels come from **`docker/metadata-action`**: labels on each
   per-arch build, tags in the `manifest` job, consumed from
   `DOCKER_METADATA_OUTPUT_JSON` by `docker buildx imagetools create`.
@@ -232,7 +245,7 @@ What the pipeline does is in `starlight-conventions`. On GitHub:
       - github-release
     permissions:
       actions: write
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: rebuild the documentation site
         env:
@@ -352,7 +365,7 @@ concurrency:
 
 jobs:
   analysis:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       security-events: write
