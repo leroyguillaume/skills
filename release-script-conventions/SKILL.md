@@ -6,7 +6,7 @@ description: >-
   TRIGGER when: creating or editing a release/bump script; wiring release
   automation; bumping the project's own `version`/`appVersion`; a workflow
   triggered by a `v*`/`chart-*` tag; user asks how to cut, tag or publish a
-  release.
+  release, or about `--major`/`--minor`/`--patch`.
   SKIP when: reading a version, or bumping a dependency's.
 ---
 
@@ -37,11 +37,40 @@ writes and maintains the script, and delivers the changes a release will carry
 as pull requests; when asked for a release, it gives the user the command to
 run.
 
+## The command line: what, then how far
+
+```text
+scripts/release.sh app          (<version> | --major | --minor | --patch) [--dry-run]
+scripts/release.sh chart [name] (<version> | --major | --minor | --patch)
+                                [--app-version <version>] [--dry-run]
+```
+
+- **The first argument names the artefact**, `app` or `chart`, and is always
+  required — even in a repo that publishes only one of them. The command
+  reads the same in every repo, and the tag namespace follows from it
+  instead of being guessed from the layout. A repo that has no chart refuses
+  `chart`, and the other way round.
+- **`chart` takes the chart's name when the repo holds several**
+  (`charts/<name>/`); with one chart the name is left out. A name that is not
+  a chart of the repo is refused, and so is a missing name when there are
+  several.
+- **Then exactly one of an explicit version or a bump flag.** A version is
+  semver, prerelease allowed (`1.4.0`, `1.4.0-rc1`). `--major`, `--minor` and
+  `--patch` increment the artefact's committed version — the manifest for
+  `app`, `Chart.yaml` `version` for `chart` — and reset the lower
+  components: `1.3.2 --minor` → `1.4.0`.
+- **A bump flag on a prerelease is refused.** Whether `--patch` from
+  `1.4.0-rc1` means `1.4.0` or `1.4.1` is a guess; the user gives the version
+  instead. A prerelease is only ever cut with an explicit version.
+- Options that apply to one artefact only (`--app-version`, below) are
+  refused on the other.
+
 ## `task release` is the front door
 
 When the repo has a `Taskfile.yml` (`task-conventions`), a `release` task
 calls the script and adds nothing to it; `CONTRIBUTING.md` and the command
-handed to the user say `task release -- <version>`.
+handed to the user say `task release -- app <version>` (or `--minor`, `chart
+<name> --patch`, …).
 
 ```yaml
   release:
@@ -125,8 +154,10 @@ read -r reply
 Check all of these before touching anything, and `exit 1` with a message naming
 the fix:
 
-- the version argument is **semver**, and given explicitly — never infer a bump
-  from commit messages or auto-increment a component
+- the arguments name **one artefact** that exists (`app`, or a `chart` of
+  the repo, by name when there are several), and **exactly one** of a semver
+  version or a bump flag — never infer a bump from commit messages
+- a bump flag starts from a **stable** committed version
 - the working tree is **clean**
 - the branch is the **default branch**
 - the branch is **not behind origin** (`git fetch` first, then
@@ -136,11 +167,19 @@ the fix:
 
 ## Separate lifecycles get separate tag namespaces
 
-When a repo publishes more than one artefact — an application and its Helm
-chart is the common case — each versions independently:
+Each artefact versions independently, under a tag namespace of its own:
 
-- `vX.Y.Z` → the application
-- `chart-X.Y.Z` → the chart, selected with a `--chart` flag
+| Release | Tag |
+| --- | --- |
+| `app` | `vX.Y.Z` |
+| `chart`, the repo's only chart | `chart-X.Y.Z` |
+| `chart <name>`, one of several | `chart-<name>-X.Y.Z` |
+
+Every chart tag starts with `chart-`, so one trigger and one tag protection
+pattern cover them all. A chart workflow in a repo with several charts reads
+the name back from the tag: `^chart-(.+)-([0-9]+\.[0-9]+\.[0-9]+.*)$`,
+whose greedy name group still stops before the version, a chart's name
+having no dots.
 
 For a chart, default `appVersion` to the most recent `v*` tag so a chart release
 targets the newest application release, and expose `--app-version` to pin a
@@ -169,20 +208,21 @@ to run when the committed file disagrees:
 
 This is what makes hand-tagging fail fast instead of publishing a mislabelled
 artefact. For every chart tag, rc included, the guard checks `version` in
-`Chart.yaml`; for a stable one, also the `--version` in the README's
-`helm install` command.
+the tagged chart's `Chart.yaml`; for a stable one, also the `--version` in
+the README's `helm install` command for that chart.
 
 ## `--dry-run`
 
-Report the current and target values, the commit subject and the tag, then
-stop. Change nothing, and never prompt — there is nothing to push.
+Report the artefact, the current and target values, the commit subject and
+the tag, then stop. Change nothing, and never prompt — there is nothing to push.
 
 ## Shape and quality
 
 - `#!/usr/bin/env bash`, `set -euo pipefail`, and **`shellcheck` clean** — wire
   the script into the `shellcheck` pre-commit hook like any other
   (see `pre-commit-conventions`).
-- A `usage()` heredoc behind `-h` / `--help`, with worked examples.
+- A `usage()` heredoc behind `-h` / `--help`, with worked examples, and
+  printed on any usage error.
 - `cd "$(git rev-parse --show-toplevel)"` so it works from any subdirectory.
 - Annotated tags (`git tag --annotate`), so the tag carries an author and date.
 - Errors to stderr through a `die()` helper; never `exit 0` on a failed check.
