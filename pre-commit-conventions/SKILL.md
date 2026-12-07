@@ -40,49 +40,62 @@ lockfiles the repo has (`bun.lockb` for Bun < 1.2).
 On top of them: the `yamllint` and `commit-msg` hooks below, and the hooks the
 matching skill lists for every technology present in the repo.
 
+## A tool that also runs outside the hook is pinned once, in mise
+
+**When the tool a hook runs is also run elsewhere** — by an editor or a
+language server, a task, a CI job, or by hand to fix what the hook reports —
+**its hook is a `repo: local` hook with `language: system`, calling the binary
+`mise.toml` pins** (`mise-conventions`). An upstream hook repo installs its
+own copy, pinned by its `rev`: a second version of the same tool, which
+drifts from the first, and a formatter at two versions rewrites the same
+lines back and forth between the editor and the commit.
+
+- **Local, from `mise.toml`**: ruff and pyright (`python-conventions`),
+  sqlfluff (`sql-conventions`), zizmor (`github-actions-conventions`),
+  hadolint and trivy (`docker-conventions`), shellcheck (below).
+- **A tool the project already pins as a dependency** runs from that pin
+  instead: Biome from the frontend lockfile (`frontend-conventions`).
+- **A hook whose tool exists only for pre-commit stays upstream**, pinned by
+  SHA: `pre-commit/pre-commit-hooks`, `yamllint`, `check-jsonschema`,
+  `renovate-config-validator`. Nothing else runs them, so there is no second
+  version to drift from. So does a hook repo whose value is its wrapper
+  around binaries it takes from `PATH`, such as `pre-commit-terraform`
+  (`terraform-conventions`).
+
+mise also locks what an upstream hook leaves open: pre-commit pins the hook
+repo, but pip or npm resolves the hook's dependencies at install time, with
+nothing to lock them; `mise.lock` records every one with its checksum.
+
+The CI job running `pre-commit` installs every tool a local hook calls: one
+left out fails the hook with `Executable … not found`.
+
+### shellcheck
+
+`koalaman/shellcheck-precommit` exposes *only* a Docker hook, and shellcheck
+also runs in editors through bash-language-server: a local hook, with
+`shellcheck` in `mise.toml`.
+
+```yaml
+  - repo: local
+    hooks:
+      - id: shellcheck
+        name: shellcheck
+        entry: shellcheck
+        language: system
+        types:
+          - shell
+```
+
 ## Never use Docker-backed hooks
 
 **No hook may use `language: docker` or `language: docker_image`.** Docker
 hooks pull an image, need a running daemon, break on machines/CI runners
 without Docker, are slow on macOS, and mangle file paths through bind mounts.
 
-Always run the tool directly. In order of preference:
-
-1. **An upstream hook with a native language** (`python`, `golang`, `rust`,
-   `node`, `system`, …). Many repos publish both variants under different ids —
-   pick the non-Docker one.
-2. **A `repo: local` hook with `language: system`**, calling the binary from
-   `PATH`.
-
-One deliberate exception to that order: **Biome runs as a local `system` hook**
-(`frontend-conventions`). The upstream `biomejs/pre-commit` hook installs its
-own Biome through `additional_dependencies`, a second version to keep in step
-with the one in the lockfile.
-
-### Known repos that ship both variants
-
-| Tool | ❌ Docker id | ✅ Use instead |
-| --- | --- | --- |
-| hadolint (`hadolint/hadolint`) | `hadolint-docker` | `hadolint` (`language: system`) |
-| shellcheck (`koalaman/shellcheck-precommit`) | `shellcheck` — **Docker only**, whole repo unusable | `shellcheck-py/shellcheck-py` |
-
-### Canonical shellcheck hook
-
-`koalaman/shellcheck-precommit` exposes *only* a `docker_image` hook, so drop
-the repo entirely and use `shellcheck-py`, a pip wheel bundling the binary:
-native, nothing to preinstall, and the version is pinned in the config.
-
-```yaml
-  - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: <latest tag SHA>  # frozen: <latest tag>
-    hooks:
-      - id: shellcheck
-```
-
-A local `language: system` hook calling a `shellcheck` from `PATH` is the
-fallback for a runner that cannot install the wheel; the binary is then a
-prerequisite (`contributing-conventions`) and CI installs it before
-`pre-commit`.
+Always run the tool directly: a local `system` hook as above, or, for a tool
+that runs only as a hook, an upstream hook with a native language (`python`,
+`golang`, `rust`, `node`, …). Many repos publish both variants under
+different ids — pick the non-Docker one.
 
 ## Always include yamllint
 

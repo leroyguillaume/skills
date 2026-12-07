@@ -87,7 +87,9 @@ until pointed at it — the usual reason "Renovate isn't picking this up":
 with a `.pre-commit-config.yaml`, or the hook revisions silently stop moving.
 It follows hooks hosted on GitHub, GitLab and Forgejo only, and bumps
 `additional_dependencies` only for a hook that declares `language: golang`,
-`node` or `python`; any other one is bumped by hand.
+`node` or `python`; any other one is bumped by hand. It sees only upstream
+hooks: a local hook's tool is pinned in `mise.toml` and moves with the `mise`
+manager (`pre-commit-conventions`).
 
 **Pins stay pins.** The `github-actions` manager bumps a SHA-pinned `uses:`
 together with its trailing `# vX.Y.Z` comment, and the `pre-commit` manager a

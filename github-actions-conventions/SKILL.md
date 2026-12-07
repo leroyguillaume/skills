@@ -434,23 +434,22 @@ concurrency:
 
 The zizmor pre-commit hook, always, on a repo with workflows. It checks them
 against GitHub's schema and the rules above: untrusted input,
-`persist-credentials`, permissions, pinning, cache poisoning.
+`persist-credentials`, permissions, pinning, cache poisoning. A local hook
+(`pre-commit-conventions`), with `zizmor` pinned in `mise.toml`, the version
+its editor integration and a manual run use too:
 
 ```yaml
-  - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: <latest tag SHA>  # frozen: <latest tag>
-    hooks:
       - id: zizmor
-        args:
-          - --offline
-          - --strict-collection
-          - --no-progress
+        name: zizmor
+        entry: zizmor --offline --strict-collection --no-progress
+        language: system
+        files: (^|/)(\.github/(workflows/[^/]+|dependabot)\.ya?ml|action\.ya?ml|\.pre-commit-(config|hooks)\.ya?ml)$
+        require_serial: true
 ```
 
 - **`--offline`**: with `GH_TOKEN` or `GITHUB_TOKEN` set, zizmor runs its
   online audits, and fails without network or on a revoked token. Offline,
-  it needs neither. `args` replaces the hook's own `--no-progress`, hence
-  repeating it.
+  it needs neither.
 - **`--strict-collection`**: without it, a workflow that breaks the schema
   is skipped with a warning and the hook passes.
 - No `actionlint` beside it: it rejects `$/` and `cache-mode`.
