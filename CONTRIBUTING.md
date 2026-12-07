@@ -35,10 +35,11 @@ their checksums in [mise.lock](mise.lock):
   [Continuous integration](#continuous-integration)).
 - [Task](https://taskfile.dev) runs the commands below, defined in
   [Taskfile.yml](Taskfile.yml); `task --list` shows them.
+- [zizmor](https://docs.zizmor.sh) audits the GitHub workflows; the hook
+  runs it, and so can you, to check a fix.
 
 pre-commit installs the `renovate-config-validator` hook from npm, with the
-Node on `PATH` or one it downloads, and the `zizmor` hook from its PyPI
-wheel, with the Python mise installs.
+Node on `PATH` or one it downloads.
 
 From a fresh clone:
 
