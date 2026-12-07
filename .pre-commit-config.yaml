@@ -26,19 +26,6 @@ repos:
         args:
           - --strict
 
-  - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8  # frozen: v1.33.1
-    hooks:
-      - id: zizmor
-        # A GH_TOKEN or GITHUB_TOKEN in the environment switches zizmor online,
-        # where it fails without network. `args` replaces the hook's own
-        # `--no-progress`, hence repeating it. Without --strict-collection, a
-        # workflow that breaks the schema is skipped and the hook passes.
-        args:
-          - --offline
-          - --strict-collection
-          - --no-progress
-
   - repo: https://github.com/python-jsonschema/check-jsonschema
     rev: 5cd68003238a7d47422b94d96a5fa492667cc92c  # frozen: 0.40.0
     hooks:
@@ -52,10 +39,19 @@ repos:
           - --strict
           - --no-global
 
+  # Tools that also run outside the hook come from mise.toml, so the hook and a
+  # manual run share one version instead of a second pin in an upstream `rev`.
   - repo: local
     hooks:
-      # A local hook rather than the upstream one, so the version comes from
-      # mise.toml like every other tool instead of a second pin in `rev`.
+      - id: zizmor
+        name: zizmor
+        # A GH_TOKEN or GITHUB_TOKEN in the environment switches zizmor online,
+        # where it fails without network. Without --strict-collection, a
+        # workflow that breaks the schema is skipped and the hook passes.
+        entry: zizmor --offline --strict-collection --no-progress
+        language: system
+        files: (^|/)(\.github/(workflows/[^/]+|dependabot)\.ya?ml|action\.ya?ml|\.pre-commit-(config|hooks)\.ya?ml)$
+        require_serial: true
       - id: skill-validator
         name: skill-validator
         # Depth 1: the repo's own skills. Deeper sits Claude Code's synced/
