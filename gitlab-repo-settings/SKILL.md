@@ -6,8 +6,8 @@ description: >-
   TRIGGER when: setting up a GitLab project or its first CI pipeline; user
   asks about the merge method, squash, merge trains, merged results
   pipelines, Pipelines must succeed, or why MRs keep needing a rebase; an MR
-  sits stuck on a merge train; `merge_method`, `merge_trains_enabled` or
-  `merge_pipelines_enabled` comes up.
+  sits stuck on a merge train; `merge_method`, `merge_trains_enabled`,
+  `merge_pipelines_enabled` or `automatic_rebase_enabled` comes up.
   SKIP when: `.gitlab-ci.yml` with no project setting involved
   (`gitlab-ci-conventions`); the repo is on GitHub (`github-repo-settings`).
 ---
@@ -35,9 +35,8 @@ GitLab form of a squash-only, linear-history repository.
 - `remove_source_branch_after_merge=true`: new MRs default to deleting their
   branch (`pr-conventions` sets it per MR anyway).
 
-Leave *Enable automatic rebase prior to merge* (`automatic_rebase_enabled`)
-off: it merges a rebased result no pipeline ran on. A merge train (below)
-tests the combined result before it merges.
+*Enable automatic rebase prior to merge* (`automatic_rebase_enabled`) goes
+with a merge train (below), and stays off without one.
 
 ## Merge trains whenever the instance has them
 
@@ -63,6 +62,12 @@ Turn it on when all of these hold:
 
 Merge trains need merged results pipelines on (`merge_pipelines_enabled`).
 
+Turn on automatic rebase with them (`automatic_rebase_enabled`): an MR
+behind its target is rebased at merge time, never by hand, and nothing
+merges before the train's pipeline ran on the combined result. The API has
+the field from GitLab 19.4: when `GET projects/:id` does not return it, the
+instance is older, so drop it from the commands below.
+
 ### Apply
 
 ```bash
@@ -72,13 +77,14 @@ glab api -X PUT projects/:id \
   -F only_allow_merge_if_pipeline_succeeds=true \
   -F remove_source_branch_after_merge=true \
   -F merge_pipelines_enabled=true \
-  -F merge_trains_enabled=true
+  -F merge_trains_enabled=true \
+  -F automatic_rebase_enabled=true
 ```
 
 ### Verify
 
 ```bash
-glab api projects/:id --jq '{merge_method, squash_option, only_allow_merge_if_pipeline_succeeds, remove_source_branch_after_merge, merge_pipelines_enabled, merge_trains_enabled}'
+glab api projects/:id --jq '{merge_method, squash_option, only_allow_merge_if_pipeline_succeeds, remove_source_branch_after_merge, merge_pipelines_enabled, merge_trains_enabled, automatic_rebase_enabled}'
 ```
 
 Every field reads as set. `merge_trains_enabled` missing or `false` after the
@@ -109,7 +115,10 @@ glab api -X PUT projects/:id \
   -F remove_source_branch_after_merge=true
 ```
 
-Leave `merge_pipelines_enabled` and `merge_trains_enabled` alone. An MR
+Leave `merge_pipelines_enabled` and `merge_trains_enabled` alone, and keep
+`automatic_rebase_enabled` off (`-F automatic_rebase_enabled=false` when it
+reads `true`): GitLab does not run the pipeline again on the rebased result,
+so what merges can differ from what the last pipeline tested. An MR
 behind its target is rebased (`/rebase`, **Rebase**, or locally per
 `pr-conventions`), and merges once the pipeline on the rebased branch is
 green; **Set to auto-merge** waits for it. When the project lacks MR
