@@ -125,8 +125,17 @@ description: >-
   `helm-conventions`) so the question stops arising.
 - `--home` follows `system-user-conventions`: the state directory, or
   `/nonexistent` with `--no-create-home`.
-- Lint every `Dockerfile` with `hadolint`: the `hadolint` hook from the
-  `hadolint/hadolint` repo, never the Docker-backed `hadolint-docker`.
+- Lint every `Dockerfile` with `hadolint`, pinned in `mise.toml`, from a
+  local hook beside `trivy-dockerfile` (`pre-commit-conventions`):
+
+  ```yaml
+      - id: hadolint
+        name: hadolint
+        entry: hadolint
+        language: system
+        types:
+          - dockerfile
+  ```
 - **Fix every `hadolint` warning at the source.** A green run is the only
   acceptable end state.
 - **Pin `apk` package versions** (`apk add pkg=1.2.3-r4`) — this is DL3018, and

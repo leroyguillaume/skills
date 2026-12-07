@@ -11,18 +11,26 @@ description: >-
 # SQL conventions
 
 **Always lint SQL with [`sqlfluff`](https://sqlfluff.com/).** Any repo that
-contains `.sql` files must have the sqlfluff pre-commit hook. Add it to
-`.pre-commit-config.yaml`, pinned to an explicit `rev`:
+contains `.sql` files must have the sqlfluff pre-commit hook: a local hook
+(`pre-commit-conventions`), with sqlfluff pinned in `mise.toml` from PyPI
+(`"pypi:sqlfluff" = "<latest>"`, `mise-conventions`), the version
+`sqlfluff fix` runs by hand too:
 
 ```yaml
-- repo: https://github.com/sqlfluff/sqlfluff
-  rev: <latest tag SHA>  # frozen: <latest tag>
+- repo: local
   hooks:
     - id: sqlfluff-lint
+      name: sqlfluff lint
+      entry: sqlfluff lint --processes 0 --disable-progress-bar
+      language: system
+      types:
+        - sql
+      require_serial: true
 ```
 
 - **Lint every `.sql` file**, not just some — query files *and* migrations
-  (and seeds, fixtures, …). The hook matches `\.sql$`, so this is automatic.
+  (and seeds, fixtures, …). The hook matches the `sql` type, so this is
+  automatic.
 - **Add a `.sqlfluff` at the repo root** with at least the dialect and a raw
   templater (plain SQL, no Jinja/dbt):
 

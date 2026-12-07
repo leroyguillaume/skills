@@ -35,14 +35,49 @@ description: >-
   (`mise-conventions`).
 - Format and lint with `ruff` (`ruff format` + `ruff check --fix`).
   Configure in `pyproject.toml`.
-- Add `astral-sh/ruff-pre-commit` to `.pre-commit-config.yaml` with both
-  `ruff-check` and `ruff-format` hooks.
 - Type-check with **`pyright`** as a blocking pre-commit hook, on the same
-  footing as `ruff`: `RobertCraigie/pyright-python`, hook id `pyright`, the
-  wrapper pyright's own docs point to. Pylance runs pyright, so it is the
-  editor view of the same diagnostics, not a separate gate. The hook runs in
-  its own virtualenv, so point pyright at the project's in `pyproject.toml`,
-  or every third-party import is unresolved:
+  footing as `ruff`. Pylance runs pyright, so it is the editor view of the
+  same diagnostics, not a separate gate.
+- Both run from local hooks (`pre-commit-conventions`), pinned in
+  `mise.toml`: `ruff` from the registry, pyright from PyPI with the `nodejs`
+  extra, which bundles the Node it runs on:
+
+  ```toml
+  [tools]
+  ruff = "<latest>"
+  "pypi:pyright" = { version = "<latest>", extras = "nodejs" }
+  ```
+
+  ```yaml
+      - id: ruff-check
+        name: ruff check
+        entry: ruff check --fix --force-exclude
+        language: system
+        types_or:
+          - python
+          - pyi
+        require_serial: true
+      - id: ruff-format
+        name: ruff format
+        entry: ruff format --force-exclude
+        language: system
+        types_or:
+          - python
+          - pyi
+        require_serial: true
+      - id: pyright
+        name: pyright
+        entry: pyright
+        language: system
+        types_or:
+          - python
+          - pyi
+        require_serial: true
+  ```
+
+  pyright runs from mise's environment, not the project's, so point it at the
+  project's virtualenv in `pyproject.toml`, or every third-party import is
+  unresolved:
 
   ```toml
   [tool.pyright]

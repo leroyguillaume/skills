@@ -56,8 +56,9 @@ enter = "task setup"
   `gh release view`), never from memory.
 - **Registry short names** (`task`, `helm`, `uv`): the registry maps each to a
   backend that verifies what it downloads (aqua, `github:`). Write a backend
-  explicitly only for a tool the registry lacks, and then `aqua:` or
-  `github:<owner>/<repo>`. `ubi:` is deprecated: migrate it to `github:`.
+  explicitly only for a tool the registry lacks, and then `aqua:`,
+  `github:<owner>/<repo>`, or `pypi:` for a tool published only on PyPI
+  (`pypi:sqlfluff`). `ubi:` is deprecated: migrate it to `github:`.
 - **`disable_backends = ["asdf", "vfox"]`.** Those plugins are shell scripts
   fetched from a third-party repository and run on install; the registry
   falls back to them for some tools, and this turns the fallback into an error
@@ -118,6 +119,11 @@ download URLs and checksums per platform. Commit it. CI installs with
 A new lockfile covers the common platforms; when one is missing, add it with
 `mise lock --platform linux-x64,macos-arm64`. `mise.local.lock` is never
 committed.
+
+A `pypi:` tool is locked with its whole dependency tree, hashes included, in
+a `uv.lock` under `.mise/locks/<tool>/<version>/`: commit `.mise/locks/`
+with `mise.lock`. mise resolves and installs it with uv, so `python` and
+`uv` go in `[tools]`, or the install fails.
 
 ### `[env]`
 
