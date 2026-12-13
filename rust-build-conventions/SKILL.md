@@ -35,7 +35,8 @@ description: >-
   project's `docker-compose` service) and isolate with **`#[sqlx::test]`** —
   it creates a fresh database per test, applies the migrations, and injects a
   `PgPool` (or `PgConnection`). Point `DATABASE_URL` at the compose Postgres
-  when running the suite. Do **not** use `testcontainers`.
+  when running the suite. Do **not** use `testcontainers`. The test body
+  follows `test-conventions`: the pool and the rows it inserts are the given.
 - When a crate embeds migrations with `sqlx::migrate!(...)`, **add a `build.rs`**
   that re-runs on migration changes. The macro embeds the migrations at compile
   time, so adding a new `.sql` file does not, on its own, make Cargo rebuild the

@@ -56,7 +56,8 @@ description: >-
 - Provide **tests** for components and logic with Vitest + React Testing
   Library (or the framework's first-party test runner). Test behaviour
   through the rendered output and user interactions, not implementation
-  details.
+  details, in the shape `test-conventions` gives a test: the `render` is
+  the given, the `userEvent` interaction the when.
 - Measure their coverage with **Vitest's `v8` provider** (`ci-conventions`):
   V8's own counters, with no instrumentation pass over the source. Add
   `@vitest/coverage-v8` as a dev dependency at the same version as Vitest,

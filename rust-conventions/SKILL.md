@@ -231,7 +231,9 @@ description: >-
   below). Add `mockall` under `[dev-dependencies]` via `cargo add
   --dev mockall`. `mockall` supports native async traits (Rust ≥ 1.75), so
   there is no need for `async-trait` to make a trait mockable — keep
-  `#[cfg_attr(test, mockall::automock)]` *above* the trait definition.
+  `#[cfg_attr(test, mockall::automock)]` *above* the trait definition. The
+  test itself — one behaviour, given/when/then, its name — follows
+  `test-conventions`.
 - For async methods on a trait, use a native `async fn` or, when the
   returned future must be `Send` (e.g. it crosses a `tokio::spawn` or a
   controller runtime), the desugared form

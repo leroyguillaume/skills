@@ -88,6 +88,8 @@ description: >-
   Fix every reported error and warning before considering a change done.
   When pyright and ruff disagree on a stylistic point, prefer the change that
   satisfies both; never silence one to keep the other happy.
+- Write tests with `pytest`, shaped and named as `test-conventions`
+  describes; a fixture injected as a parameter is part of the given.
 - Measure test coverage with **coverage.py through `pytest-cov`**
   (`ci-conventions`): coverage.py is the reference tool, and the plugin runs
   it from the `pytest` call contributors already make, `pytest-xdist`
