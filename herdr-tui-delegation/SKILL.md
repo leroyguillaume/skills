@@ -71,8 +71,20 @@ tool, never through another tab.
    `herdr-delegation` picks. Flags after `--` go to the client:
 
    ```bash
-   herdr agent start fix-login-timeout --kind claude --pane <pane-id> -- --model <model>
+   for _ in $(seq 30); do
+     out=$(herdr agent start fix-login-timeout --kind claude --pane <pane-id> \
+       -- --model <model> 2>&1) && break
+     grep -q agent_pane_busy <<<"$out" || break
+     sleep 1
+   done
+   jq -r '.result.agent.agent_session.value, .result.agent.cwd' <<<"$out"
    ```
+
+   `agent start` needs the pane at its shell prompt, and a fresh tab's shell
+   is still loading its rc files: it answers `agent_pane_busy` until then,
+   hence the retry. The last line prints the session id and the directory
+   it started in, which the main session keeps; `herdr agent get <name>`
+   shows them again while the tab lives.
 
 5. **Type the brief into it**, as a background command:
 
@@ -108,9 +120,19 @@ tool, never through another tab.
   `blocked`. Never answer it with `herdr pane send-keys` or `send-text`.
   Once the user says it is unblocked, wait again with
   `herdr agent wait <name>`.
+- **Check it is done** before closing it at the merge: its state, then its
+  screen since its report, which shows any prompt the user typed in:
+
+  ```bash
+  herdr agent get fix-login-timeout | jq -r '.result.agent.agent_status'
+  herdr agent read fix-login-timeout --source recent-unwrapped --lines 200
+  ```
+
+  `working` or `blocked` means it is not done, whoever gave it the work.
 - **Close the tab this flow created** with `herdr tab close <tab-id>` when
   `herdr-delegation` says to. Never close a pane on its own, never touch a
   tab, pane or agent it did not create, and never `herdr server stop`.
-- **Reopen it for a follow-up** with a new tab in the same worktree, as in
-  the launch, `--label` carrying the PR number when it has one, and `-- --model <model> --continue` to `herdr agent start`,
-  or `--session <id>` in place of `--continue` under OpenCode.
+- **Reopen it for a follow-up** with a new tab whose `--cwd` is the
+  directory the session started in, `--label` carrying the PR number when
+  it has one, and the same start, retry included, resuming it by id:
+  `-- --model <model> --resume <id>`, or `--session <id>` under OpenCode.

@@ -55,7 +55,7 @@ differ in what they give the main session:
 | Model flag | `--model <alias or id>` | `--model <provider>/<model>`, from `opencode models` |
 | Report to the main session | `SendMessage` | last line `REPORT: …`, read off the screen |
 | Relay into a tab | `SendMessage` | typed into the tab, starting `[relay]` |
-| Resume a closed tab | `claude --continue` | `opencode --session <id>` |
+| Resume a closed tab | `claude --resume <id>` | `opencode --session <id>` |
 
 Every command in these skills is bash with `jq`. On Windows, Claude Code
 runs them through Git Bash, and OpenCode does only once its `shell` setting
@@ -127,6 +127,13 @@ written like a peer's.
    `--permission-mode` (`--auto` for OpenCode) unless the main session was
    started with one, and then the same.
 
+   **Keep its session id**, with the directory it started in and its
+   `--model`: they are what reopens it (below). The client files the
+   conversation under that directory, not under a worktree the agent
+   creates later. Other tabs of the repo start there too, so the most recent
+   conversation in it, the one `--continue` resumes, may be another tab's.
+   Its skill says where to read the id.
+
 5. **Type the brief into it**, as a background command that waits for the
    agent to stop. Typed input is what gives the agent the user's go-ahead for
    the task, so the brief always goes this way. It ends by asking the agent
@@ -168,12 +175,13 @@ written like a peer's.
   starting `[relay]`, as a background command that waits.
 - **A closed tab is reopened, not messaged.** Whether the user closed it or
   it closed at the merge (below), a follow-up handed to the main session
-  opens a new tab in the same worktree, named as the closed one was, PR
-  number included, resuming the last conversation held there with the same
-  `--model`, and the follow-up is typed in as its brief. Under OpenCode, the session id is that of the most recent session
-  whose `directory` is the worktree in `opencode session list --format
-  json`: worktrees of one repo share an OpenCode project, so `--continue`
-  can resume another worktree's session.
+  opens a new tab in the directory the closed session started in, named as
+  the closed one was, PR number included, resuming that session by its id
+  (launch, step 4) with the same `--model`, never with `--continue`, and the
+  follow-up is typed in as its brief. When its worktree is gone, recreate
+  it at the same path first: on its branch while one exists, local or on
+  `origin`, otherwise on a new branch from the default branch, the follow-up
+  being a new change.
 - **An agent that stops without its line** is the user's to look at: tell
   them which tab, rather than reading its screen into the main session.
 - **A blocked agent is waiting on the user, not on you.** A permission
@@ -219,20 +227,29 @@ loop running in every waiting tab, and outlives the answer.
 The user tells the main session, not the tab. Once
 `gh pr view <branch> --json state` says `MERGED`, in this order:
 
-1. **Close the tab** this flow created for it, before the worktree goes,
-   since the agent's cwd lives there.
-2. **Remove its worktree and branches**, under `CLAUDE.md`'s post-merge
+1. **Check the tab is done.** The user may have kept working with it
+   after its report. Read its state, and its screen since its report, with
+   the commands its skill gives. When it is working or blocked, or holds
+   input that is neither the brief nor a relay of the main session, it
+   carries work the main session did not give: skip steps 2 and 3, tell
+   the user in one line which tab stays open and why, and close and clean
+   it up only once they say that work is done.
+2. **Close the tab** this flow created for it, before the worktree goes,
+   since the agent's cwd lives there. Keep its session id first (launch,
+   step 4).
+3. **Remove its worktree and branches**, under `CLAUDE.md`'s post-merge
    cleanup; `git worktree list` finds the worktree from the PR's branch.
-3. **Bring the main checkout up to date** (`git pull --ff-only` on the
+4. **Bring the main checkout up to date** (`git pull --ff-only` on the
    default branch), so the user tests what merged, and restart the app if
    the main session runs it.
-4. **Relay it** to the sessions stacked on that PR, which rebase
+5. **Relay it** to the sessions stacked on that PR, which rebase
    (above).
 
 ## Leave the layout to the user
 
-- **Close what this flow created only once its PR is merged** (above), and
-  on no other condition: not when the agent reports, not when it goes idle.
+- **Close what this flow created only once its PR is merged** and the tab
+  is done (above), and on no other condition: not when the agent reports,
+  not when it goes idle.
   With no PR, or one still open or closed unmerged, leave it: it is where
   the user reads what the agent did, and they close it, or ask you to. The
   transcript stays on disk, which is what lets a follow-up reopen it.

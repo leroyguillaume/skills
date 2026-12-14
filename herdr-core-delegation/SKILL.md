@@ -41,10 +41,16 @@ hc see the agent as `env`.
 
    ```bash
    hc get "$HC_TERMINAL_ID" --json | jq -r '.labels["herdr.space"] // empty'
+   sid=$(uuidgen | tr 'A-Z' 'a-z')
    hc run --bg --name fix-login-timeout --cwd <dir> --outlive-parent --no-notify \
-     --label herdr.space=<space-id> -- claude --model <model>
+     --label herdr.space=<space-id> -- claude --model <model> --session-id "$sid"
    hc wait fix-login-timeout
    ```
+
+   `--session-id` fixes the session id up front, and the main session keeps
+   it with `<dir>`. OpenCode takes no such flag: once the brief has started
+   its turn, keep the id of the most recent session whose `directory` is
+   `<dir>` in `opencode session list --format json`.
 
    The first command prints the current space, the one for the main
    session's repo. For another repo, find its space from what `hc --skill`
@@ -89,11 +95,17 @@ hc see the agent as `env`.
 - **Blocked**: a wait returns `blocked`. Never answer it with `hc keys` or
   `hc send --force`. Once the user says it is unblocked, wait again with
   `hc wait <name>`.
+- **Check it is done** before ending it at the merge: its state, from
+  `hc get <name> --json` as `hc --skill` documents it, then its screen since
+  its report, `hc read <name> --lines 200`, which shows any prompt the user
+  typed in. Working or blocked means it is not done, whoever gave it the
+  work.
 - **End the terminal this flow created** with `hc kill <name>` then
   `hc rm <name>` when `herdr-delegation` says to, whatever `hc --skill` says
   about cleaning up helpers once they report.
-- **Reopen it for a follow-up** with `hc run` in the same worktree, as in the
-  launch, ending in `-- claude --model <model> --continue`, or
+- **Reopen it for a follow-up** with `hc run` as in the launch, `--cwd`
+  being the directory the session started in, ending in
+  `-- claude --model <model> --resume <id>`, or
   `-- opencode --model <model> --session <id>`.
 - **Never touch a terminal it did not create**: `hc ls` lists the user's
   other live work too.
