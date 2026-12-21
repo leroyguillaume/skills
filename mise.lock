@@ -49,50 +49,50 @@ url = "https://github.com/agent-ecosystem/skill-validator/releases/download/v1.8
 url_api = "https://api.github.com/repos/agent-ecosystem/skill-validator/releases/assets/653968030"
 
 [[tools."github:groupbees/pollen"]]
-version = "0.8.0"
+version = "0.9.0"
 backend = "github:groupbees/pollen"
-specifiers = ["v0.8.0"]
+specifiers = ["v0.9.0"]
 
 [tools."github:groupbees/pollen"."platforms.linux-arm64"]
-checksum = "sha256:c1ba8549186e95d329657c5328610eda6041ae2978a19bd9d1921bc37e567333"
-url = "https://github.com/groupbees/pollen/releases/download/v0.8.0/pollen-aarch64-unknown-linux-musl-v0.8.0.tar.gz"
-url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/804432623"
+checksum = "sha256:15529aeaaf25fa1d16314034313a5ec53bdf28d814999a8f4721ca0fe196d1dd"
+url = "https://github.com/groupbees/pollen/releases/download/v0.9.0/pollen-aarch64-unknown-linux-musl-v0.9.0.tar.gz"
+url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/916202737"
 provenance = "github-attestations"
 
 [tools."github:groupbees/pollen"."platforms.linux-arm64-musl"]
-checksum = "sha256:c1ba8549186e95d329657c5328610eda6041ae2978a19bd9d1921bc37e567333"
-url = "https://github.com/groupbees/pollen/releases/download/v0.8.0/pollen-aarch64-unknown-linux-musl-v0.8.0.tar.gz"
-url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/804432623"
+checksum = "sha256:15529aeaaf25fa1d16314034313a5ec53bdf28d814999a8f4721ca0fe196d1dd"
+url = "https://github.com/groupbees/pollen/releases/download/v0.9.0/pollen-aarch64-unknown-linux-musl-v0.9.0.tar.gz"
+url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/916202737"
 provenance = "github-attestations"
 
 [tools."github:groupbees/pollen"."platforms.linux-x64"]
-checksum = "sha256:872e1126231db2f70d0393d89445b72eba1c960eb394d724e2e9afd05489d2a8"
-url = "https://github.com/groupbees/pollen/releases/download/v0.8.0/pollen-x86_64-unknown-linux-musl-v0.8.0.tar.gz"
-url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/804432640"
+checksum = "sha256:48ca743b9960abc0083a1eb0bdcd8da38d4185e270a1db36fb986021a1f76055"
+url = "https://github.com/groupbees/pollen/releases/download/v0.9.0/pollen-x86_64-unknown-linux-musl-v0.9.0.tar.gz"
+url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/916202824"
 provenance = "github-attestations"
 
 [tools."github:groupbees/pollen"."platforms.linux-x64-musl"]
-checksum = "sha256:872e1126231db2f70d0393d89445b72eba1c960eb394d724e2e9afd05489d2a8"
-url = "https://github.com/groupbees/pollen/releases/download/v0.8.0/pollen-x86_64-unknown-linux-musl-v0.8.0.tar.gz"
-url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/804432640"
+checksum = "sha256:48ca743b9960abc0083a1eb0bdcd8da38d4185e270a1db36fb986021a1f76055"
+url = "https://github.com/groupbees/pollen/releases/download/v0.9.0/pollen-x86_64-unknown-linux-musl-v0.9.0.tar.gz"
+url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/916202824"
 provenance = "github-attestations"
 
 [tools."github:groupbees/pollen"."platforms.macos-arm64"]
-checksum = "sha256:1c008d6602fb8ce30ce1af519f88a25ea2e802d83607b5f0183e6531f60b79a4"
-url = "https://github.com/groupbees/pollen/releases/download/v0.8.0/pollen-aarch64-apple-darwin-v0.8.0.tar.gz"
-url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/804432618"
+checksum = "sha256:c65f4ef9207d4b81f9ea0e2d5088891e6fbb77c28e428eb1a47abe04d03a563e"
+url = "https://github.com/groupbees/pollen/releases/download/v0.9.0/pollen-aarch64-apple-darwin-v0.9.0.tar.gz"
+url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/916202748"
 provenance = "github-attestations"
 
 [tools."github:groupbees/pollen"."platforms.macos-x64"]
-checksum = "sha256:a8c61082ae6ad92426ef324b45c3d21b3b2091ae5ff6207e4836d727edef87bd"
-url = "https://github.com/groupbees/pollen/releases/download/v0.8.0/pollen-x86_64-apple-darwin-v0.8.0.tar.gz"
-url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/804432619"
+checksum = "sha256:65c7409d6fdb9dbe6d01ae1718ba0bf1650a758a1182427e3ee1d4b7763fff70"
+url = "https://github.com/groupbees/pollen/releases/download/v0.9.0/pollen-x86_64-apple-darwin-v0.9.0.tar.gz"
+url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/916202751"
 provenance = "github-attestations"
 
 [tools."github:groupbees/pollen"."platforms.windows-x64"]
-checksum = "sha256:b0547305f8b43108c5518906732657598e01708cd0b8ffb28d454e52297ef437"
-url = "https://github.com/groupbees/pollen/releases/download/v0.8.0/pollen-x86_64-pc-windows-msvc-v0.8.0.zip"
-url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/804432639"
+checksum = "sha256:e62eabb21384ce0838892289803c6998ffbfa3b137e5b493814d02bacb2ff443"
+url = "https://github.com/groupbees/pollen/releases/download/v0.9.0/pollen-x86_64-pc-windows-msvc-v0.9.0.zip"
+url_api = "https://api.github.com/repos/groupbees/pollen/releases/assets/916202807"
 provenance = "github-attestations"
 
 [[tools.pre-commit]]
@@ -137,43 +137,43 @@ url = "https://github.com/pre-commit/pre-commit/releases/download/v4.7.0/pre-com
 url_api = "https://api.github.com/repos/pre-commit/pre-commit/releases/assets/637459099"
 
 [[tools.python]]
-version = "3.15.2"
+version = "3.15.3"
 backend = "core:python"
-specifiers = ["3.15.2"]
+specifiers = ["3.15.3"]
 
 [tools.python."platforms.linux-arm64"]
-checksum = "sha256:d1367a6c3cd86a9e35712072841f1376859f3b47a2a54e224421a0f9fd169047"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.15.2+20261110-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz"
+checksum = "sha256:f3cc37a6c2bc9e6e7b1dbae6c4b831a9c40721e06030b8421d0dc1669057e46d"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.15.3+20261215-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [tools.python."platforms.linux-arm64-musl"]
-checksum = "sha256:27bb686eaf315c231a94e3056b1b0d51ba0f436e83e54605fdda63fa12bd4798"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.15.2+20261110-aarch64-unknown-linux-musl-install_only_stripped.tar.gz"
+checksum = "sha256:2ca6e2a02ce0f06589fc91051ab65773478adbb2c56965a56bf0c497cdf1fb86"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.15.3+20261215-aarch64-unknown-linux-musl-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [tools.python."platforms.linux-x64"]
-checksum = "sha256:ad23d1b73fac26440b0306ae06911031344c49a90ec19716c8362e7fa40cae43"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.15.2+20261110-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+checksum = "sha256:8b24d2ebd7326059c68fabc9101526523421fc54b3a56e89e77b113111677da5"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.15.3+20261215-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [tools.python."platforms.linux-x64-musl"]
-checksum = "sha256:8facdccdfd299cd691f6dc86ebb9836672fb273277d677eb255aa2f35109b421"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.15.2+20261110-x86_64-unknown-linux-musl-install_only_stripped.tar.gz"
+checksum = "sha256:f0b0ada5cc7612acc12affb55c4d184cc9b412de15b9abb6945259015f281662"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.15.3+20261215-x86_64-unknown-linux-musl-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [tools.python."platforms.macos-arm64"]
-checksum = "sha256:7e58607647b5b4832092a339ff1c55eeeccee128221232509b8fc8d27957065e"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.15.2+20261110-aarch64-apple-darwin-install_only_stripped.tar.gz"
+checksum = "sha256:84b278fa787bc1df60ca98b94e717170ac663718e63e0babaa5777d152578646"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.15.3+20261215-aarch64-apple-darwin-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [tools.python."platforms.macos-x64"]
-checksum = "sha256:11143c2a2556b14619e8241d3f74bb43ad97181c0eb4909bab87d7aad1154e49"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.15.2+20261110-x86_64-apple-darwin-install_only_stripped.tar.gz"
+checksum = "sha256:db6b7cd50c3ef04829f2d188d1ca78c4c3a5779f3dc9818229d83d08686ad198"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.15.3+20261215-x86_64-apple-darwin-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [tools.python."platforms.windows-x64"]
-checksum = "sha256:ecd90d78accb906e3d47f6cdb409a610da10475f94d15ebdd8cb2e0561b71df6"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.15.2+20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+checksum = "sha256:54093039080d089b12c3f769ce81cbe7f5b1508de1b228acd9f336d5d41d01ae"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.15.3+20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [[tools.task]]
