@@ -16,21 +16,22 @@ description: >-
 
 # THEREALM GitOps layout conventions
 
-The [specification](https://github.com/therealm-tech/layout-spec/blob/v2.0/SPEC.md)
+The [specification](https://github.com/therealm-tech/layout-spec/blob/main/SPEC.md)
 says where every file goes and what it means; read the section a change
-touches rather than guessing, and cite it (`§6.8`) in a review. This skill
-covers what the specification leaves open, the traps, and the tooling. Argo CD
-objects outside the layout — the AppProjects, the bootstrap root app — follow
+touches rather than guessing, at the tag of the version the repository
+follows, and cite it (`§6.8`) in a review. This skill covers what the
+specification leaves open, the traps, and the tooling. Argo CD objects outside
+the layout — the AppProjects, the bootstrap root app — follow
 `argocd-conventions`.
 
 Three things implement a version of the specification, and stay on the same
 one: the specification itself (tags `v<MAJOR>.<MINOR>`), the
-[`therealm-layout-argocd`](https://github.com/therealm-tech/layout-spec/tree/v2.0/charts/therealm-layout-argocd)
+[`therealm-layout-argocd`](https://github.com/therealm-tech/layout-spec/tree/main/charts/therealm-layout-argocd)
 chart, whose README names the version it implements, and
-[`trlctl`](https://trlctl.therealm.tech), whose `--version` prints it. Layout
-2.0 is chart 0.2.0 and trlctl 1.2.0. A MAJOR bump of the specification is a
-migration of the repository: bump the chart and `trlctl` in the same change,
-and let `trlctl validate` list what to move.
+[`trlctl`](https://trlctl.therealm.tech), whose `--version` prints it: the
+`trlctl` a repository pins tells which version it follows. A MAJOR bump of the
+specification is a migration of the repository: bump the chart and `trlctl` in
+the same change, and let `trlctl validate` list what to move.
 
 ## Plain-manifest directories: one folder per kind, one file per object
 
