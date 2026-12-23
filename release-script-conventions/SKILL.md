@@ -220,7 +220,8 @@ the tag, then stop. Change nothing, and never prompt — there is nothing to pus
 
 - `#!/usr/bin/env bash`, `set -euo pipefail`, and **`shellcheck` clean** — wire
   the script into the `shellcheck` pre-commit hook like any other
-  (see `pre-commit-conventions`).
+  (see `pre-commit-conventions`). It gets no committed test
+  (`test-conventions`).
 - A `usage()` heredoc behind `-h` / `--help`, with worked examples, and
   printed on any usage error.
 - `cd "$(git rev-parse --show-toplevel)"` so it works from any subdirectory.

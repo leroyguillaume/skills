@@ -29,7 +29,7 @@ skill says how each one maps onto files and triggers.
   a `Taskfile.yml` exists, it runs `task lint` and `task test` rather than
   the commands behind them (`mise-conventions`, `task-conventions`). This is the single
   quality gate. Don't scatter fmt/lint/test across ad-hoc pipelines.
-- **`coverage`**: when the repo has a test suite in any language but shell.
+- **`coverage`**: when the repo has a test suite in a programming language.
   It measures the suite's coverage and reports it, on the same triggers as
   `quality`; it is a report, not a gate (below).
 - **`build`**: when a `Dockerfile` exists. It builds the image, scans it, and
@@ -154,11 +154,11 @@ The only pre-authorised exceptions are the ones `docker-conventions`
 
 ## Test coverage: measured and reported, not gated
 
-**Every test suite has its coverage measured in CI, whatever the language,
-except shell.** Shell tests drive other programs end to end, and the shell
-coverage tools (`kcov`, `bashcov`) are each tied to one platform or one
-shell. Configuration languages are out too: `terraform test` and chart tests
-assert on a plan or a render, with no lines to count.
+**Every test suite has its coverage measured in CI, whatever the programming
+language.** Shell scripts and the pipelines themselves have no suite to
+measure (`test-conventions`). Configuration languages are out too:
+`terraform test` and chart tests assert on a plan or a render, with no lines
+to count.
 
 - **`task coverage`** runs the suite instrumented, prints the summary and
   writes the detailed report; **`task coverage:summary`** prints the last

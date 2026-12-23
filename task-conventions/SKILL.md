@@ -63,7 +63,7 @@ tasks:
   (`pollen-conventions`), project dependencies and `pre-commit install`,
   never the tools, which are `mise install`'s), `lint` (exactly
   `pre-commit run --all-files`, the gate CI runs), `test` (the whole suite),
-  `coverage` and `coverage:summary` for a suite in any language but shell
+  `coverage` and `coverage:summary` for a suite in a programming language
   (`ci-conventions`; the language skill gives their commands), then `build`,
   `run`, `docs` when the project has them, and `release` around
   `scripts/release.sh` (`release-script-conventions`). A bare `task` lists

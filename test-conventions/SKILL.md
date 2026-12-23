@@ -6,8 +6,9 @@ description: >-
   TRIGGER when: writing, editing or reviewing a test (`#[test]`,
   `#[tokio::test]`, `#[sqlx::test]`, `def test_*`, `it(`/`test(` in
   `*.test.ts(x)`/`*.spec.ts(x)`, files under `tests/` or `__tests__/`); adding
-  a test helper, fixture or builder; user asks how to structure or name a
-  test, or about given/when/then or arrange/act/assert.
+  a test helper, fixture or builder; about to test a shell script or a CI
+  definition; user asks how to structure or name a test, or about
+  given/when/then or arrange/act/assert.
   SKIP when: test infrastructure only (runner config, coverage, database
   setup), which the language skills and `ci-conventions` cover.
 ---
@@ -18,6 +19,24 @@ Applies to every language and test runner. The language skills give the
 mechanics — `mockall` in `rust-conventions`, `#[sqlx::test]` in
 `rust-build-conventions`, pytest in `python-conventions`, Vitest and React
 Testing Library in `frontend-conventions`. This skill gives a test its shape.
+
+## No committed test for shell or CI
+
+**A shell script or a CI definition never gets a test in the repository**: no
+`bats` or `shunit2` suite, no `tests/*.sh`, and no test in another language
+that runs the script or asserts on a workflow file's content. Such a test
+mostly fakes the programs the script drives or restates the YAML, so it breaks
+on edits that break nothing.
+
+- **Check the change by running it**: the script on real or sample input, its
+  `--dry-run`, the pipeline on the pull request. Any harness that takes stays
+  outside the repository, and what was checked goes in the pull request.
+- **Linters stay**: `shellcheck` on scripts (`pre-commit-conventions`), the
+  platform's linter on pipelines. They are not tests.
+- **Logic that needs a test suite has outgrown shell**: move it to the
+  project's language and test it there.
+
+CI still runs the tests of everything else (`ci-conventions`).
 
 ## One behaviour, three steps
 
