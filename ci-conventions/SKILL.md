@@ -151,6 +151,8 @@ The only pre-authorised exceptions are the ones `docker-conventions`
 (`DL3008`), `helm-conventions` (`KSV-0011`, `KSV-0110`),
 `gitlab-ci-conventions` (yamllint `brackets` on a `!reference` line) and
 `sql-conventions` (`RF04`, `RF06`) list. Nothing else is.
+Declaring the project's own registry as trusted for `KSV-0125` is
+configuration, not an ignore: `helm-conventions` says how.
 
 ## Test coverage: measured and reported, not gated
 

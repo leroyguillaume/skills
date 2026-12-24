@@ -266,6 +266,21 @@ description: >-
   ```
   Only these two. Any other `KSV-xxxx` finding gets fixed, or raised with
   the user.
+- **Declare the project's registry for `KSV-0125`; that is not an ignore.**
+  The check trusts only Azure, ECR and GCR by default, so a chart whose images
+  are on GHCR fails it. Without asking, list the registry the project
+  publishes to in `.trivy/data/trusted-registries.yaml`:
+  ```yaml
+  ksv0125:
+    trusted_registries:
+      - ghcr.io
+  ```
+  Trivy loads it only when told to: add `--config-data .trivy/data` to the
+  `trivy-chart` hook's `entry`, and make its `files`
+  `^(charts/<chart>|\.trivy/data)/`. The list **replaces** the defaults, and
+  an entry is a host with no path: `ghcr.io/<owner>` matches nothing. List only
+  registries the project controls or publishes to, or takes its base images
+  from, never one added just to silence the finding.
 - Always set `resources.requests` for **CPU, memory, and ephemeral
   storage**, and `resources.limits` for **memory and ephemeral storage
   only**. Memory and ephemeral storage are non-compressible and must be
@@ -340,3 +355,5 @@ description: >-
 - Never set `resources.limits.cpu`, and never omit any of the five
   requests and limits.
 - Never add a `.trivyignore` entry beyond `KSV-0011` and `KSV-0110`.
+- Never list a registry in `trusted-registries.yaml` that the project neither
+  controls, publishes to nor takes its base images from.
