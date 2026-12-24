@@ -94,7 +94,8 @@ is not deployed — `trlctl render` shows it missing from the diff.
   (§6.8, §7.3). To change one field of an object the chart renders, use the
   chart's values, not a second manifest.
 - **Values follow the levels**: the catalogue's `values.yaml` holds what every
-  deployment shares; `envs/<env>/apps/<app>/` what an env shares;
+  deployment shares, the workloads' `revisionHistoryLimit: 0` included
+  (`argocd-conventions`); `envs/<env>/apps/<app>/` what an env shares;
   `clusters/<cluster>/apps/<app>/` what every instance on one cluster shares,
   whatever its env; the instance what is left. Write a value at the least
   specific level where it is true, and nowhere else.

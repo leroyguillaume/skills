@@ -101,8 +101,23 @@ What it costs is `argocd app rollback` and `argocd app history`, and that is
 the right trade: **git is the record of what was deployed**, so a rollback is
 a revert and a sync. Read the commit log, not the cluster.
 
-(The chart-level `revisionHistoryLimit` — the one that caps ReplicaSets — is a
-separate knob, set in the app's values file. Same reasoning, same answer.)
+### `revisionHistoryLimit: 0`, on every workload, from the values
+
+A separate knob with the same name: on a `Deployment`, `StatefulSet` or
+`DaemonSet`, it caps the old ReplicaSets or ControllerRevisions kept for
+`kubectl rollout undo`. **Set it to `0` in the app's values file**, whatever
+the chart defaults to — `3` in a chart following `helm-conventions`, ten when
+nothing sets it. Git is the record here too, and stale revisions are only noise
+in `kubectl get rs` and objects in etcd.
+
+```yaml
+global:
+  revisionHistoryLimit: 0
+```
+
+The key is the chart's own: look it up with `helm show values`. Then check the
+rendered workloads say `0`: a chart that pipes the value through `default`
+silently ignores it, since `0` is empty to a Go template.
 
 ### Sources
 
@@ -282,7 +297,8 @@ to remember the command.
 
 **Never:**
 
-- Never write an `Application` without `revisionHistoryLimit: 0`.
+- Never write an `Application` without `revisionHistoryLimit: 0`, nor leave an
+  app's workloads on the chart's default when it exposes the key.
 - Never use a semver range in `targetRevision`, and never write a chart
   version from memory instead of looking up the latest.
 - Never prefix an OCI chart `repoURL` with `oci://` in an `Application`.

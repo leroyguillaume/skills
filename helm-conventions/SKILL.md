@@ -288,24 +288,33 @@ description: >-
   ```
 - **Always set `revisionHistoryLimit` on every workload that keeps a
   rollout history** — `Deployment`, `StatefulSet`, `DaemonSet`. Expose it
-  as a documented key in `global:` (default `0`), overridable per component
-  like any `global.*` key, and reference the merged value from the template;
-  never hardcode it and never leave it out. Kubernetes defaults to `10`, so an unset field silently piles up ten
-  stale ReplicaSets or ControllerRevisions per workload — noise in
-  `kubectl get rs`, and etcd objects nobody will ever roll back to. Git is
-  the record of what was deployed: a rollback is a revert and a redeploy,
-  the same answer `argocd-conventions` gives for the Application.
+  as a documented key in `global:`, overridable per component like any
+  `global.*` key, and reference the merged value from the template; never
+  hardcode it and never leave it out (Kubernetes then keeps `10`). **Default
+  it to `3`**: whoever installs the chart without GitOps keeps a working
+  `kubectl rollout undo`. A GitOps deployment sets `0` in its own values
+  (`argocd-conventions`).
   ```yaml
   # values.yaml
   global:
-    # -- Number of old revisions each workload keeps for rollback.
-    revisionHistoryLimit: 0
+    # -- Number of old revisions each workload keeps for rollback. `0` keeps none.
+    revisionHistoryLimit: 3
   ```
   ```yaml
   # templates/<component>/deployment.yaml
   spec:
     replicas: {{ .replicaCount }}
     revisionHistoryLimit: {{ .revisionHistoryLimit }}
+  ```
+  **A user's `0` must render as `0`.** Go templates treat `0` as empty, so
+  `default 3`, `coalesce` and `or` turn it into `3`, and an `if` or `with`
+  around the field drops it, which means `10`. The default lives in
+  `values.yaml` only; `mergeOverwrite` keeps a `0` from either block. Check
+  it: the command must print one `revisionHistoryLimit: 0` per workload, and
+  again with `<component>.revisionHistoryLimit=0`:
+  ```bash
+  helm template charts/<chart> -f charts/<chart>/values-lint.yaml \
+    --set global.revisionHistoryLimit=0 | grep revisionHistoryLimit
   ```
   The equivalent knobs on other kinds are **not** this field and are not
   covered by this rule: a `CronJob` uses
@@ -326,7 +335,8 @@ description: >-
 - Never ship an outbound-TLS workload without a `caCerts` override.
 - Never create a `Gateway` or `GatewayClass` from an application chart.
 - Never ship a workload with a rollout history but no `revisionHistoryLimit`
-  from `values.yaml`.
+  from `values.yaml`, nor pass it through `default`, `coalesce`, `or`, `if` or
+  `with`.
 - Never set `resources.limits.cpu`, and never omit any of the five
   requests and limits.
 - Never add a `.trivyignore` entry beyond `KSV-0011` and `KSV-0110`.
