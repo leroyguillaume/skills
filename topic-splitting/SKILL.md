@@ -9,20 +9,18 @@ description: >-
   TRIGGER when: the session carrying a topic is about to split it across
   several agents or PRs; a topic touches both sides of such an interface;
   user asks how to split work across agents.
-  SKIP when: deciding which session carries a topic (`CLAUDE.md`, and
-  `herdr-delegation` inside herdr); the work stays on one side; running as
-  a sub-agent, which cannot launch agents of its own. Load
-  `herdr-delegation` alongside when the pieces run as visible sessions.
+  SKIP when: deciding whether to delegate at all (`CLAUDE.md`); the work
+  stays on one side; running as a sub-agent, which cannot launch agents of
+  its own.
 ---
 
 # Splitting a topic
 
-`CLAUDE.md` decides which session carries a topic — the one it started in,
-or a session of its own (`herdr-delegation`) — and splits it across agents
-only when the pieces ship as separate PRs. This skill says how the carrying
-session does that, whichever it is, for the case that splits most often:
-work that spans two sides of an interface, a **provider** that declares it
-and a **consumer** that calls it.
+`CLAUDE.md` keeps the work in the session that was asked, the carrying
+session, and says which reasons justify an agent. This skill says how that
+session splits a topic when one applies and the pieces ship as separate PRs,
+for the case that splits most often: work that spans two sides of an
+interface, a **provider** that declares it and a **consumer** that calls it.
 
 | Interface | Provider | Consumer | Contract |
 |---|---|---|---|
@@ -40,8 +38,8 @@ the files.
 Every launch follows `CLAUDE.md`'s rules on delegation and sub-agent models;
 the model hints below are where this flow usually lands, not a substitute for
 weighing them. The pieces of one topic are not topics of their own: they are
-sub-agent calls (`Agent` in Claude Code, `task` in OpenCode), inside herdr
-too, unless the user asks for visible sessions.
+sub-agent calls (`Agent` in Claude Code, `task` in OpenCode), unless the user
+asks for visible sessions.
 
 ## One vertical slice by default
 
@@ -115,8 +113,7 @@ fit:
   rebase onto it: the carrying session makes the edit, or briefs the agent
   that owns the contract, and tells the other two.
 - **A branch that moves is announced, never polled for**: the carrying
-  session relays it to the agents built on it (`herdr-delegation` when they
-  run as visible sessions).
+  session relays it to the agents built on it.
 - **Check the fit, not the code**: the consumer calls only what the contract
   declares, the way it declares it, and the provider still matches the
   contract — for an HTTP API, its generated document still matches the
