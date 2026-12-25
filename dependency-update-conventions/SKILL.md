@@ -181,18 +181,15 @@ protection, never `--auto`. One at a time: a merge often makes Renovate
 rebase the others, so re-read the next one's checks. Then bring the main
 checkout up to date, as after any merge.
 
-**A PR that needs examining gets a dedicated session**: CI red, or a major
+**A PR that needs examining comes after the green ones**: CI red, or a major
 whose release notes announce a breaking change the code has to absorb. The
-session clearing the queue launches one per such PR — a visible session of
-its own inside herdr (`herdr-delegation`), a sub-agent otherwise — and does
-not dig into it itself, not even a quick read of the failing job's log: the
-investigation would fill the context that holds the queue, the fix needs its
-own branch, PR and CI round-trips, and several failing PRs move forward in
-parallel.
+session clearing the queue takes them one after the other, each fix on its own
+branch. It hands one to a sub-agent only for a reason `CLAUDE.md` accepts,
+such as several independent failures worth fixing at the same time.
 
-**One session per cause, not per PR.** Several PRs red for one lockstep
-family are a single topic ([previous section](#group-what-must-move-together)):
-one session, one grouped PR.
+**One fix per cause, not per PR.** Several PRs red for one lockstep family are
+a single problem ([previous section](#group-what-must-move-together)): one
+grouped PR.
 
 ## Dependency dashboard off
 

@@ -12,10 +12,6 @@ puts a high-stakes decision through independent advisors and a verdict. The
 skills follow the open specification, so any client that reads it — Claude
 Code, Cursor, Codex, Gemini CLI, Copilot, OpenCode, … — can use them.
 
-The skills that drive the client itself — delegating to a session in a herdr
-tab, splitting a topic across sub-agents — launch the client they run in:
-`claude` from Claude Code, `opencode` from OpenCode.
-
 The global instructions that go with them, for Claude Code and OpenCode, live
 in [claude-config](https://github.com/leroyguillaume/claude-config). Every
 skill stands on its own without them.
