@@ -157,6 +157,10 @@ configuration table and full usage live on the site, linked from here.
   ```
 
   Never put a real secret value in that table — placeholders only.
+
+  Only the variables this project's own code reads go in it. Those of a tool it
+  wraps or extends are linked in that tool's docs, never copied
+  (`documentation-conventions`).
 - **Usage** — the shortest path to the thing actually working, and a couple of
   the most common invocations after it. If the project is a library, show a
   minimal code example instead.

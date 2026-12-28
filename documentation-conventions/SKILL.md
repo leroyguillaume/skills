@@ -83,10 +83,10 @@ needs before the file holding them is any use to them:
 - a value they type in a procedure (a hostname, a command argument);
 - a README's prerequisites, with the version that matters (`Python ≥ 3.13`):
   the reader installs them before the repository's manifests mean anything;
-- the environment-variable table, with defaults, in the README or, with a
-  docs site, on the site: the code reading the variables is no reference for
-  a user, so that table is their home, updated in the change that adds or
-  alters one (`readme-conventions`).
+- the table of the environment variables this project's own code reads, with
+  defaults, in the README or, with a docs site, on the site: the code reading
+  the variables is no reference for a user, so that table is their home,
+  updated in the change that adds or alters one (`readme-conventions`).
 
 **No state.** "Deployed", "not applied yet", "live", "pending", "done": a
 document describes what the project *is*, in the present tense, never where
@@ -123,7 +123,12 @@ the fact.
 
 **Link, do not describe, what sits in another repository.** Point at the
 infrastructure repo, the upstream doc, the ticket. A description of someone
-else's system is a copy of it.
+else's system is a copy of it, and whoever changes that system never edits this
+repository. It holds for a tool this project wraps, extends or plugs into, even
+when the same people own both. Its variables and their accepted values, its
+backends, its prerequisites, its limitations and whether it is public stay in
+its own docs. This repository says only what is specific to the pairing, such
+as where to set those variables, and links the rest.
 
 ## Sizing
 
