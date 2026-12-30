@@ -222,6 +222,12 @@ description: >-
 - Toolchain pin (in `mise.toml`), `sqlx` database tests, `build.rs` for
   `sqlx::migrate!`, `cargo-chef` Docker builds and test coverage live in
   `rust-build-conventions`; load it alongside for those.
+- Keep business logic pure, as `functional-conventions` describes. Rust
+  mechanics: the core takes `&T` or owned values and returns new ones, and
+  holds no `Cell`, `RefCell`, `Mutex` or `static` state. `&mut self` is fine on
+  a type protecting its own invariant, and `mut` locals always are. The core
+  is synchronous: an `async fn` there usually hides I/O. It needs no trait
+  either; a mockable trait is for a collaborator with an effect.
 - Use `mockall` for test doubles. Define collaborators as traits, annotate
   them with `#[cfg_attr(test, mockall::automock)]` (or `mock!` when you
   cannot own the trait), and inject the mock in unit tests. Keep production
