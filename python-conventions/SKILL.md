@@ -161,6 +161,13 @@ description: >-
   synchronous loop installs `signal.signal` for both and checks a flag
   between units of work. `add_signal_handler` is unix-only, which is the
   right default for a Linux-container target.
+- Keep business logic pure, as `functional-conventions` describes. Python
+  mechanics: value objects are `@dataclass(frozen=True)`, or a pydantic model
+  with `ConfigDict(frozen=True)`, changed through `dataclasses.replace` /
+  `.model_copy(update=...)`. Frozen is shallow: a `list` field still mutates,
+  so declare a `tuple[T, ...]`. A parameter the function only reads is a
+  `Sequence` or a `Mapping`, so pyright rejects a mutation. Ruff's `select`
+  covers `B006` (mutable default argument) and `PLW0603` (`global`).
 - Model structured data with an **explicit type**, never a bare `dict` /
   `tuple` threaded through the code as an ad-hoc record. As soon as a value
   has a known, fixed set of fields:

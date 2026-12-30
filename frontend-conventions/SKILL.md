@@ -40,6 +40,15 @@ description: >-
   dependency already ships (an SDK's request/response model, a generated API
   client, library prop types); only define your own when none exists. Derive
   rather than duplicate (`Pick`, `Omit`, `ReturnType`, `z.infer`, …).
+- Keep business logic pure, as `functional-conventions` describes. Frontend
+  mechanics: rules live in plain `.ts` functions, outside components and
+  hooks, so they are tested without rendering. A component is pure while it
+  renders; effects belong in event handlers, or in `useEffect` to synchronise
+  with an external system. Compute what derives from props or state during
+  render, never copy it into state through an effect. Mark fields `readonly`
+  and arrays `readonly T[]`, and turn on Biome's `style/noParameterAssign`,
+  absent from the recommended rules, with `propertyAssignment: "deny"` so it
+  also catches a mutated argument.
 - Validate data crossing an I/O boundary (API responses, form input, URL
   params, `localStorage`) with a schema validator (e.g. `zod`) and infer the
   TypeScript type from the schema, so the runtime shape and the static type

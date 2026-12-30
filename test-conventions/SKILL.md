@@ -42,7 +42,7 @@ CI still runs the tests of everything else (`ci-conventions`).
 
 A test checks one behaviour, in three steps a reader tells apart at a glance:
 
-- **given** — the starting state: inputs, collaborators, mocks, the clock.
+- **given** — the starting state: inputs, collaborators, mocks, the current time.
 - **when** — the one action under test, ideally a single line that binds its
   outcome (`let result = …`, `result = …`).
 - **then** — the checks on that outcome.
@@ -82,10 +82,10 @@ async fn refuses_to_charge_an_empty_cart() {
 
 ```python
 def test_rejects_an_expired_token() -> None:
-    clock = FixedClock(datetime(2026, 1, 2, tzinfo=UTC))
+    now = datetime(2026, 1, 2, tzinfo=UTC)
     token = Token.signed_until(datetime(2026, 1, 1, tzinfo=UTC))
 
-    result = verify(token, clock)
+    result = verify(token, now)
 
     assert result == VerifyResult.EXPIRED
 ```
@@ -127,7 +127,7 @@ a single test constructs.
 Some tools merge two steps. The layout bends; one action per test does not.
 
 - **Expected errors.** `pytest.raises` wraps the when and is the then:
-  `with pytest.raises(TokenExpired): verify(token, clock)`. Vitest does the
+  `with pytest.raises(TokenExpired): verify(token, now)`. Vitest does the
   same with `await expect(promise).rejects.toThrow(TokenExpired)`. In Rust,
   bind the result and match it in the then —
   `assert!(matches!(result, Err(VerifyError::Expired)))` — rather than
