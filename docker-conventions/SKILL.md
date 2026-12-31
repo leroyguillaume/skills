@@ -35,6 +35,11 @@ description: >-
 - **Always multi-stage.** Compilers, headers, package managers, and dev
   dependencies stay in the builder; the runtime stage gets the artefact and
   nothing else. If the final stage installs a toolchain, the split is wrong.
+- **A build stage copies only what it builds from**, one `COPY <dir> ./<dir>`
+  per source directory, never `COPY . .` in a repo that holds anything else.
+  Otherwise a front-end change invalidates the layer and recompiles the
+  back end, whatever the CI path filters say. `.dockerignore` cannot fix it
+  when another stage of the same file needs the directory.
 - **Distroless and `scratch` have no `groupadd`/`useradd`.** Two options, both
   fine, and both land on the same UID 65532 as the rule below:
   - use the upstream `:nonroot` tag and `USER nonroot:nonroot`;
