@@ -42,6 +42,16 @@ vary, so read them from the repo or ask. Never guess a runner tag.
   so mark the line `# yamllint disable-line rule:brackets` or the strict
   yamllint hook rejects it.
 
+## Keep it simple
+
+`ci-conventions` has the rule. On GitLab:
+
+- **Two cases are two jobs that `extends:` one hidden job** (`.build`) holding
+  the script, each with its own `parallel: matrix` and `rules:`. `extends:`
+  works across `include:`, and replaces a list rather than merging it.
+- **No generated child pipeline** when `rules:` and a static matrix can
+  express it.
+
 ## The pipeline header
 
 ```yaml
