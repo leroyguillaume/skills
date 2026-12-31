@@ -10,7 +10,8 @@ description: >-
   installing one (`setup-node`, `setup-python`, rustup); user asks about
   mise or pinning dev tools.
   SKIP when: the app's runtime dependencies (`pyproject.toml`, `Cargo.toml`,
-  `package.json`); the commands contributors run (`task-conventions`).
+  `package.json`); the commands contributors run (`task-conventions`,
+  `just-conventions`).
 ---
 
 # mise conventions
@@ -20,9 +21,10 @@ development environment. `mise install` from a fresh clone gives a
 contributor and CI the same binaries; mise is the only thing either installs
 by hand.
 
-It holds no `[tasks]`: the commands contributors and CI run live in
-`Taskfile.yml` (`task-conventions`), so a version bump lands here and nowhere
-else, and a command changes there and nowhere else.
+It holds no `[tasks]`: the commands contributors and CI run live in the
+repository's task runner (`task-conventions` or `just-conventions`), so a
+version bump lands here and nowhere else, and a command changes there and
+nowhere else. The runner is a tool like any other, pinned here.
 
 `mise.toml` goes in every repository a contributor builds or checks, as part
 of the bootstrap.
@@ -37,7 +39,6 @@ and committed.
 min_version = "<mise version this file needs>"
 
 [tools]
-task = "<latest>"
 pre-commit = "<latest>"
 "github:groupbees/pollen" = "<latest>"
 helm = "<latest>"
@@ -47,14 +48,14 @@ lockfile = true
 disable_backends = ["asdf", "vfox"]
 
 [hooks]
-enter = "task setup"
+enter = "<the runner's setup command>"
 ```
 
 - **Exact versions, resolved when written.** `"3.54.0"`, never `"3"` or
   `"latest"`: a fuzzy version moves under people's feet and makes the bump
   invisible in review. Look the version up (`mise latest <tool>`,
   `gh release view`), never from memory.
-- **Registry short names** (`task`, `helm`, `uv`): the registry maps each to a
+- **Registry short names** (`helm`, `uv`): the registry maps each to a
   backend that verifies what it downloads (aqua, `github:`). Write a backend
   explicitly only for a tool the registry lacks, and then `aqua:`,
   `github:<owner>/<repo>`, or `pypi:` for a tool published only on PyPI
@@ -65,9 +66,9 @@ enter = "task setup"
   instead of a silent plugin run.
 - **`min_version`** set to the mise release the file was written with, so an
   older mise fails with a clear message rather than misreading the file.
-- **Every tool a hook, a test or a task shells out to** is listed: the
-  `language: system` hooks (`pre-commit-conventions`), `helm`, `terraform`,
-  `hadolint`, `trivy`, `jq`. A binary that is not here is a prerequisite
+- **Every tool a hook, a test or a command of the task runner
+  shells out to** is listed: the `language: system` hooks
+  (`pre-commit-conventions`), `helm`, `terraform`, `hadolint`, `trivy`, `jq`. A binary that is not here is a prerequisite
   someone discovers as a cryptic failure.
 - After editing `[tools]`, run `mise fmt` then `mise lock`.
 
@@ -129,7 +130,7 @@ with `mise.lock`. mise resolves and installs it with uv, so `python` and
 
 Only non-secret development defaults: a log level, a local URL, `_.path` for
 a `bin/` of project scripts. mise is the one thing that loads the
-environment, never a task runner beside it (`task-conventions`), so a task, a
+environment, never the task runner beside it, so a runner's command, a
 bare `pytest` and the IDE see the same variables.
 
 Secrets never go in `mise.toml`. They come from `mise.local.toml` or a `.env`
@@ -138,22 +139,21 @@ loaded with `_.file = ".env"`, both gitignored, with a committed
 
 ### `[hooks]`
 
-`enter = "task setup"`: entering the repository brings the project
-dependencies and the git hooks up to date, so a pull that changes the
-lockfile or adds a pre-commit hook needs no manual step. The hook calls the
-task, never the commands behind it, which stay in `Taskfile.yml`
-(`task-conventions`).
+`enter` runs the task runner's `setup` command: entering the repository brings
+the project dependencies and the git hooks up to date, so a pull that changes
+the lockfile or adds a pre-commit hook needs no manual step. The hook calls
+that command, never the ones behind it, which stay in the runner's file.
 
-- **`task setup` stays idempotent and quick**, since it runs on every entry:
+- **`setup` stays idempotent and quick**, since it runs on every entry:
   `uv sync`, `npm install` and `pre-commit install` do nothing when nothing
   changed. Anything slow or with side effects (a database, a
-  download) is a task of its own, run by hand, unless `sources` and
-  `generates` skip it when nothing changed, as the `skills` task does
+  download) is a command of its own, run by hand, unless it is skipped when
+  nothing changed, as the deployment of the agent skills is
   (`pollen-conventions`).
 - **Only `mise activate` runs hooks**, not shims or `mise exec`: CI and
-  contributors without activation still run `task setup` themselves, and
-  CONTRIBUTING keeps it (`task-conventions`).
-- A repository with no `setup` task has no `enter` hook.
+  contributors without activation still run `setup` themselves, and
+  CONTRIBUTING keeps it.
+- A repository with no `setup` command has no `enter` hook.
 
 ### Trust
 
@@ -191,9 +191,9 @@ install.
 ## CI
 
 Every job that needs a tool installs it with mise: never `setup-node`,
-`setup-python`, a rustup action, `setup-task` or an `apt-get install` of a
-dev tool beside it, which is a second pin of the same version. What the job
-runs next is `task-conventions`' rule.
+`setup-python`, a rustup action, an action for the task runner or an
+`apt-get install` of a dev tool beside it, which is a second pin of the same
+version. What the job runs next is `ci-conventions`' rule.
 
 GitHub Actions, SHA-pinned (`github-actions-conventions`):
 
@@ -203,7 +203,7 @@ GitHub Actions, SHA-pinned (`github-actions-conventions`):
         with:
           cache: false
       - name: lint
-        run: task lint
+        run: pre-commit run --all-files
 ```
 
 With `mise.lock` committed, the action installs with `--locked`. `cache:
@@ -219,7 +219,7 @@ quality:
   image: ghcr.io/jdx/mise:<mise version>-debian
   script:
     - mise install --locked
-    - mise exec -- task lint
+    - mise exec -- pre-commit run --all-files
 ```
 
 A job that needs only a few of the tools installs only those, so it neither

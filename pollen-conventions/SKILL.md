@@ -20,7 +20,8 @@ same skills at the same revision, whatever their machine holds.
 
 `pollen.yaml` goes in every repository worked on with an agent, as part of the
 bootstrap. pollen is pinned in `mise.toml` as `github:groupbees/pollen`
-(`mise-conventions`); `task setup` deploys (`task-conventions`).
+(`mise-conventions`), and the repository's `setup` command deploys the skills
+(see [Deploying](#deploying)).
 
 ## `pollen.yaml`
 
@@ -48,7 +49,7 @@ repos:
   contributor runs is not the project's choice. OpenCode reads both and keeps
   one copy per skill name, so the second copy costs disk, not context.
 - **A commit SHA, with the branch it follows as a comment.** Never a branch
-  or a tag alone: the skills would change between two `task setup` runs with
+  or a tag alone: the skills would change between two deployments with
   nothing reviewed, which is why `mise.toml` takes exact versions too. Keep
   `repo` first and `revision` right after it: the Renovate manager below reads
   them in that order.
@@ -69,28 +70,21 @@ hold none of the skills a project deploys.
 
 ## Deploying
 
-A `skills` task, which `setup` runs first (`- task: skills`):
-
-```yaml
-  skills:
-    desc: Deploy the agent skills pollen.yaml declares
-    sources:
-      - pollen.yaml
-      - skills/**/*
-    generates:
-      - .claude/skills/.pollen.json
-      - .agents/skills/.pollen.json
-    cmds:
-      - pollen update
+```bash
+pollen update
 ```
 
-`pollen update` fetches every git source on each run, a cached SHA included,
-and fails offline. `sources` and `generates` skip it while `pollen.yaml` and
-the local skills are unchanged and the deployed directories exist, so mise's
-`enter` hook works offline; a failed run records nothing, and the next one
-retries. List `skills/**/*` only with a `repo: local` entry.
+In a repository with a task runner, that is a `skills` command, which `setup`
+runs first: `task-conventions` and `just-conventions` each give theirs. With
+no runner, CONTRIBUTING gives `pollen update` itself.
 
-CI deploys no skill: no job runs `task skills`.
+`pollen update` contacts every git source on each run, a cached SHA included,
+and fails offline. The `skills` command therefore skips it while `pollen.yaml`
+is unchanged and the skills are deployed, so that mise's `enter` hook
+works offline. pollen writes `.pollen.json` in each directory it deploys to,
+on every successful run: it is the file to compare with.
+
+CI deploys no skill.
 
 ## `.gitignore`
 
@@ -126,6 +120,6 @@ of the project will follow.
 
 ## CONTRIBUTING
 
-The setup says that `task setup` also deploys the agent skills `pollen.yaml`
+The setup says which command deploys the agent skills `pollen.yaml`
 declares, and that a contributor adds one there, never in `.claude/skills/`
 (`contributing-conventions`).

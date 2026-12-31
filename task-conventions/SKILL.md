@@ -4,9 +4,10 @@ description: >-
   Task (`Taskfile.yml`): the commands contributors and CI run.
   TRIGGER when: creating or editing `Taskfile.yml`/`.yaml` or an included
   Taskfile; scaffolding a project; adding a command contributors run (setup,
-  lint, test, coverage, build, release); a CI step running one; a `Makefile` or
-  `justfile` used as a task runner; user asks about Task or a task runner.
-  SKIP when: pinning or installing tools (`mise-conventions`).
+  lint, test, coverage, build, release); a CI step running one; a `Makefile`
+  used as a task runner; user asks about Task or which task runner to use.
+  SKIP when: the repository has a `justfile` (`just-conventions`); pinning or
+  installing tools (`mise-conventions`).
 ---
 
 # Task conventions
@@ -20,8 +21,8 @@ It installs no tool: Task and everything the tasks call are pinned in
 
 `Taskfile.yml` goes in every repository a contributor builds or checks, as
 part of the bootstrap. A repository with a working `Makefile` or `justfile`
-keeps it until the migration is asked for, and the migration replaces it in
-the same change: never two task runners side by side.
+keeps it (`just-conventions`) until the migration is asked for, and the
+migration replaces it in the same change: never two task runners side by side.
 
 ## The file
 
@@ -83,8 +84,25 @@ tasks:
   sequence, list the steps in `cmds` (`- task: build`).
 - **`sources` / `generates` only on expensive steps** (a build, a code
   generation, a download such as `skills`), so they are skipped when nothing
-  changed. A lint or a test
-  never: they must run every time.
+  changed. A lint or a test never: they must run every time.
+- **The agent skills** (`pollen-conventions`) are deployed by a `skills` task,
+  which `setup` runs first (`- task: skills`):
+
+  ```yaml
+    skills:
+      desc: Deploy the agent skills pollen.yaml declares
+      sources:
+        - pollen.yaml
+        - skills/**/*
+      generates:
+        - .claude/skills/.pollen.json
+        - .agents/skills/.pollen.json
+      cmds:
+        - pollen update
+  ```
+
+  A failed run records nothing, and the next one retries. List `skills/**/*`
+  only with a `repo: local` entry.
 - **`requires: vars:`** for an input a task cannot run without, and
   **`preconditions`** with a `msg` for a state it needs (a running cluster, a
   file present), so the failure says what to do.

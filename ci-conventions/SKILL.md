@@ -26,9 +26,9 @@ skill says how each one maps onto files and triggers.
   branch. The `language: system` hooks shell out to real binaries, so the job
   installs **every** tool the hooks need (toolchain + `helm`, `helm-docs`,
   `hadolint`, `trivy`, …) before running `pre-commit`, all through mise; when
-  a `Taskfile.yml` exists, it runs `task lint` and `task test` rather than
-  the commands behind them (`mise-conventions`, `task-conventions`). This is the single
-  quality gate. Don't scatter fmt/lint/test across ad-hoc pipelines.
+  the repo has a task runner, it runs its `lint` and `test` commands rather
+  than the ones behind them (`task-conventions`, `just-conventions`). This is
+  the single quality gate. Don't scatter fmt/lint/test across ad-hoc pipelines.
 - **`coverage`**: when the repo has a test suite in a programming language.
   It measures the suite's coverage and reports it, on the same triggers as
   `quality`; it is a report, not a gate (below).
