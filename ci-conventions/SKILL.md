@@ -195,6 +195,17 @@ to count.
   docs-only or chart-only change. Scope it to its real inputs (e.g. `src/**`,
   `Cargo.toml`, `Cargo.lock`, `Dockerfile`, `.dockerignore`, and its own
   pipeline file).
+- **Derive those inputs from the build, not from the directory names**: the
+  workspace's dependency graph (`cargo metadata`), the `COPY` sources of the
+  image, the files a script reads. Revisit them when a directory is added.
+- **One filter per deliverable.** A pipeline that builds several images
+  builds, on a change proposal, only those the change affects.
+- **Same paths on change proposals and on the default branch**, unless the
+  default branch publishes on every commit.
+- **A missing path is worse than a wasted run**: the change merges unbuilt.
+  When in doubt, keep the path.
+- **Check a filter by replaying it** on the files of the last merged
+  proposals: count the runs it wastes and those it misses.
 - **`quality` and `security` are never path-filtered.** One is the universal
   gate. For the other, a new CVE lands without any file changing. Because
   `quality` always runs, a proposal is also never left without a pipeline.

@@ -121,6 +121,12 @@ repository's token and secrets (Scorecard's Dangerous-Workflow check).
 Path filters do not apply to tag, `schedule`, `workflow_dispatch` or
 `workflow_call` events, so don't write them there.
 
+With several images, `paths` lists all their inputs and a `changes` job
+outputs the targets to build. On a `pull_request`, with `fetch-depth: 2`,
+`git diff --quiet HEAD^1 HEAD -- <inputs>` compares the merge commit to its
+base; other events build everything. Guard the build job with
+`if: needs.changes.outputs.targets != '[]'`: an empty matrix is an error.
+
 `chart` runs the same version drift guard as `release` before it packages
 (`release-script-conventions`).
 
