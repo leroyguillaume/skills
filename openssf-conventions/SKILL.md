@@ -9,7 +9,7 @@ description: >-
   badge (bestpractices.dev, formerly CII), a Scorecard score or finding, or
   how to raise either.
   SKIP when: the repository is private; editing the `scorecard` workflow
-  itself (`github-actions-conventions`).
+  itself (`scorecard-conventions`).
 ---
 
 # OpenSSF conventions
@@ -25,7 +25,7 @@ itself.
 ## Scope
 
 **Public repositories only.** A private repository runs no Scorecard
-(`github-actions-conventions`) and applies for no badge: nobody outside can
+(`scorecard-conventions`) and applies for no badge: nobody outside can
 read either result.
 
 The badge requires a FLOSS licence. A public repository the user has left

@@ -188,6 +188,27 @@ to count.
   it needs a token or an app with access to the repository, for a report
   the platform already shows.
 
+## Keep the pipeline simple
+
+**A pipeline reads top to bottom, without evaluating anything in one's
+head.** It is debugged by pushing and waiting, so every clever line costs more
+here than in code.
+
+- **Lists are plain YAML**: targets, runners, versions. Never JSON in a
+  string, nor a list built by an expression when its values are known when the
+  file is written.
+- **Two cases are two jobs**, each with its own list and one plain condition,
+  sharing their steps through the platform's own mechanism. "Linux on a
+  change proposal, every target on the default branch" is a Linux job that
+  always runs and a job for the other targets that skips change proposals.
+- **No input, variable or job whose only purpose is to carry a condition**
+  the job can read itself, such as what triggered the pipeline.
+- **Logic that needs a loop or nested conditions goes in a script** the
+  pipeline calls, where it can be run locally.
+- **Of two designs that do the job, ship the one with the shorter
+  explanation.** A comment explaining why the syntax is odd means the other
+  one.
+
 ## Path filters: don't trigger for nothing
 
 - A pipeline triggered by a push or a change proposal only runs when a file

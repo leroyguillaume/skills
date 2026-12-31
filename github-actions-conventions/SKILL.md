@@ -6,10 +6,11 @@ description: >-
   TRIGGER when: editing anything under `.github/workflows/` or
   `.github/actions/`, `.github/release.yaml`, or an `action.yaml`/`.yml`;
   setting up CI on GitHub; user asks about Actions, runners, SARIF, script
-  injection or `pull_request_target`, GitHub Releases, Pages, the OpenSSF
-  Scorecard workflow or the coverage report.
-  SKIP when: the repo is not on GitHub (`gitlab-ci-conventions`). Load
-  `ci-conventions` alongside.
+  injection or `pull_request_target`, GitHub Releases, Pages or the
+  coverage report.
+  SKIP when: the repo is not on GitHub (`gitlab-ci-conventions`); the OpenSSF
+  Scorecard workflow (`scorecard-conventions`). Load `ci-conventions`
+  alongside.
 ---
 
 # GitHub Actions conventions
@@ -20,7 +21,7 @@ file per canonical pipeline the repo needs: `.github/workflows/quality.yaml`,
 `docs.yaml`.
 `ci-conventions` says which ones a repo has; a repo with no lockfile and no
 published image has no `security.yaml`. A public repository also has
-`scorecard.yaml` (below).
+`scorecard.yaml` (`scorecard-conventions`).
 
 ## YAML style
 
@@ -35,6 +36,17 @@ is `yaml-conventions`.
 - Step names start with a **lowercase letter**: `name: set up the Rust
   toolchain`. Proper nouns keep their capitals (`Rust`, `GHCR`, `GitHub`).
 - Keep step names **static**. Never interpolate `${{ }}` into a `name:`.
+
+## Keep it simple
+
+`ci-conventions` has the rule. On GitHub:
+
+- **A job's `if:` cannot read `matrix`**: split the matrix into two jobs, the
+  second with `if: ${{ github.event_name != 'pull_request' }}`, sharing
+  `steps: &steps` / `steps: *steps`. An anchor works within one file only. A
+  called workflow sees its caller's `github.event_name`, so it needs no input.
+- **`fromJSON` in a matrix only reads a list an earlier job computed**, never
+  a literal.
 
 ## Runner image
 
@@ -343,80 +355,6 @@ fails on a label the repo lacks.
   **disables them after 60 days without activity** on a public repo, without
   telling anyone. A dormant repo that still ships an image needs it
   re-enabled from the Actions tab.
-
-## `scorecard`
-
-A public repository runs OpenSSF Scorecard, which grades its supply-chain
-practices (pinned actions, token permissions, branch protection, a security
-policy, signed releases, …) and publishes the result. It is free on a public
-repository only; a private one has no `scorecard.yaml`.
-
-```yaml
-name: scorecard
-
-on:
-  push:
-    branches:
-      - main
-  schedule:
-    - cron: "37 5 * * 1"
-  branch_protection_rule:
-
-permissions:
-  contents: read
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
-jobs:
-  analysis:
-    runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-      security-events: write
-      id-token: write
-    steps:
-      - name: check out the repository
-        uses: actions/checkout@<40-char-sha>  # vX.Y.Z
-        with:
-          persist-credentials: false
-
-      - name: run the Scorecard analysis
-        uses: ossf/scorecard-action@<40-char-sha>  # vX.Y.Z
-        with:
-          results_file: results.sarif
-          results_format: sarif
-          publish_results: true
-
-      - name: upload the results to code scanning
-        if: always()
-        uses: github/codeql-action/upload-sarif@<40-char-sha>  # vX.Y.Z
-        with:
-          sarif_file: results.sarif
-          category: scorecard
-```
-
-- **`branch_protection_rule`** re-grades as soon as a rule changes, and the
-  weekly schedule keeps the activity-based checks current on a quiet repo.
-  The 60-day rule for scheduled workflows (Trivy, above) applies.
-- **`publish_results: true`** sends the signed result to the Scorecard API,
-  which is what the badge reads. The API then rejects a run whose workflow
-  breaks its rules, so this file never gains: a top-level `env` or
-  `defaults`, a write permission at workflow level, `id-token: write` on
-  another job, and, in the `analysis` job, an `env`, a `container`,
-  `services`, a runner other than a GitHub-hosted Ubuntu one, a `run:` step,
-  or an action outside `actions/checkout`, `actions/upload-artifact`,
-  `github/codeql-action/upload-sarif`, `ossf/scorecard-action` and
-  `step-security/harden-runner`.
-- It never runs on a pull request, so it is never a required check.
-- The README carries its badge, on the badge line (`readme-conventions`):
-  ```markdown
-  [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/<owner>/<repo>/badge)](https://scorecard.dev/viewer/?uri=github.com/<owner>/<repo>)
-  ```
-- A finding is fixed in the repository — pin the action, narrow the token,
-  add the `SECURITY.md` — never dismissed in code scanning to lift the
-  score.
 
 ## Concurrency
 
