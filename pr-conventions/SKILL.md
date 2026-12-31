@@ -115,22 +115,25 @@ glab mr create --draft --remove-source-branch --target-branch <parent-branch> --
 On GitLab, draft status is the `Draft:` title prefix: a title edit that drops
 it — in the UI, `glab mr update --title` or the API — marks the MR ready.
 
-The reason is the merge button. On a stacked PR it merges into the *parent's
-branch*, not into the default branch:
+The reason is the merge button. In a native GitHub stack (next section), it
+lands every PR below along with this one, reviewed or not. Anywhere else it
+merges into the *parent's branch*, not into the default branch:
 
 - **The change silently folds into the PR below it**, which then carries two
   changes under one title and one description.
 - **Its closing keyword never fires.** `Closes #123` only acts on a merge into
   the default branch, so the issue stays open with nothing left to close it.
 
-Draft status is what makes that button unavailable while the stack is waiting.
-A draft leaves the stack's dependency visible, and gets a normal review in the
-meantime. Say in each stacked PR's description which PR it sits on.
+Draft status is what makes that button unavailable while the stack is waiting,
+and a draft still gets a normal review in the meantime.
 
 Mark it ready only when its base is the default branch again: the parent has
 merged, the PR has been retargeted, and the branch has been rebased onto it
 (see above; with squash merges, `git rebase --onto origin/main
-<old-parent-tip>`, so the parent's pre-squash commits are dropped):
+<old-parent-tip>`, so the parent's pre-squash commits are dropped). In a
+native GitHub stack, GitHub does both itself: fetch, and take the remote
+branch before touching the local one, since pushing the stale local branch
+undoes that rebase. Elsewhere, do what is missing by hand:
 
 ```bash
 gh pr edit <number> --base main
@@ -164,6 +167,49 @@ a poll on their side.
 If a stacked PR merged into its parent anyway, its change now ships with the
 parent: move its closing keyword into the parent's description before the
 parent merges, so the issue still closes.
+
+## A stack is declared to the platform
+
+**Chained base branches are not enough: register the stack with GitHub or
+GitLab as soon as its PRs exist**, so that each PR's page shows the stack and
+its place in it. A "stacked on #12" line in the description does not replace
+that; write one only when the platform refuses the stack, and tell the user.
+
+**On GitHub, create a
+[stack](https://docs.github.com/en/rest/pulls/stacks)** from the open PRs,
+bottom to top, each one based on the branch of the one before:
+
+```bash
+gh api 'repos/{owner}/{repo}/stacks' -H 'X-GitHub-Api-Version: 2026-03-10' \
+  -F 'pull_requests[]=<bottom>' -F 'pull_requests[]=<next>'
+```
+
+A PR added on top later joins the existing stack, whose number comes from
+`repos/{owner}/{repo}/stacks?pull_request=<bottom>`:
+
+```bash
+gh api 'repos/{owner}/{repo}/stacks/<stack>/add' \
+  -H 'X-GitHub-Api-Version: 2026-03-10' -F 'pull_requests[]=<new>'
+```
+
+A stack is linear and lives in one repository: two PRs on the same parent, or
+a PR from a fork, cannot be in it.
+
+**On GitLab, the
+[stack](https://docs.gitlab.com/user/project/merge_requests/reviews/stacked_merge_requests/)
+shows by itself** (19.1 and later) when an MR targets another open MR's source
+branch and both have the same author. It does not hold the merge, so also
+declare the parent as a
+[dependency](https://docs.gitlab.com/user/project/merge_requests/dependencies/),
+which blocks the MR until the parent has merged:
+
+```bash
+glab api --method POST \
+  "projects/:id/merge_requests/<iid>/blocks?blocking_merge_request_iid=<parent-iid>"
+```
+
+Dependencies need Premium or Ultimate: on a Free project, the target branch
+and the draft status are all there is.
 
 ## Title and body
 
