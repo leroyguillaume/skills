@@ -22,6 +22,13 @@ This skill owns what goes **in** the messages. `rest-conventions` owns the
 **URLs and methods** — the path names a resource, the method is the verb, and
 no endpoint is called `/list` or `/update`. Both apply to every HTTP endpoint.
 
+**An existing API keeps its contract.** Casing, pagination parameters and
+envelope, documentation paths: the rules below that shape what a client sees
+apply to a new API. On one that already has clients, follow what its other
+endpoints do, since changing it breaks every client and mixing two styles
+serves none of them. Moving to these rules is a breaking change of its own, on
+request.
+
 - **Never bind a domain, entity, or persistence model directly to a request
   or response body.** Domain / ORM / database structs stay behind the
   boundary; they must not be (de)serialised at the wire.
@@ -44,9 +51,9 @@ no endpoint is called `/list` or `/update`. Both apply to every HTTP endpoint.
 - **All JSON body fields are `camelCase`**, regardless of the language's
   native casing. Apply it at the serialisation layer, not by renaming each
   field: in Rust put `#[serde(rename_all = "camelCase")]` on every
-  request/response DTO (`schemars` honours it, so the OpenAPI schema matches
-  the wire). Path and query parameters are `camelCase` too — `{jobId}`,
-  `?teamId=` — so a name reads the same in the URL and in the body.
+  request/response DTO (`schemars` and `utoipa` honour it, so the OpenAPI
+  schema matches the wire). Path and query parameters are `camelCase` too —
+  `{jobId}`, `?teamId=` — so a name reads the same in the URL and in the body.
 - **Name foreign-key fields consistently as `<entity>_id`** (→ `<entity>Id`
   on the wire): `creator_id`, `game_id` — never a mix like `created_by`
   alongside `game_id`. The referenced entity's own identifier stays `id`.
@@ -57,9 +64,9 @@ no endpoint is called `/list` or `/update`. Both apply to every HTTP endpoint.
   (e.g. `Authentication`, then the main resources). No operation ships
   untagged.
 - **Serve the OpenAPI document from the application itself, at
-  `/openapi.json`.** It is generated from the code by the framework (`aide` in
-  Rust, FastAPI's own generator in Python, …), never hand-written, and no copy
-  is committed to the repository — a generated file that can only ever be a
+  `/openapi.json`.** It is generated from the code by the framework (`aide` or
+  `utoipa` in Rust, FastAPI's own generator in Python, …), never hand-written,
+  and no copy is committed to the repository — a generated file that can only ever be a
   stale duplicate of what the process already publishes is not worth the upkeep.
 - **Render that document with Scalar at `/docs`, and with nothing else.** The
   path and the tool are both fixed, in every language and framework: a reader
@@ -72,7 +79,7 @@ no endpoint is called `/list` or `/update`. Both apply to every HTTP endpoint.
   release resolved when you write it — `npm view @scalar/api-reference
   version` — never from memory), not from a build vendored into the service,
   which moves only when the library bundling it does (check which Scalar
-  build the `aide` version in use ships). An unpinned URL serves whatever was published last: the
+  build the library in use ships). An unpinned URL serves whatever was published last: the
   page changes, or breaks, with no change to the service, and two deploys of
   one commit render differently. The trade-off is that `/docs` needs egress
   **from the reader's browser** — the service itself never calls out for it,
